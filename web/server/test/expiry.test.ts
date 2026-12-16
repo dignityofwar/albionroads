@@ -7,8 +7,6 @@ vi.mock('../src/broadcast.js', () => ({
 }));
 
 const ROOM_ID = 'test-room-001';
-const ZONE_A = 'adrens-hill';
-const ZONE_B = 'anklesnag-mire';
 
 let mockDb: any;
 
@@ -21,12 +19,10 @@ beforeEach(() => {
 
 describe('runExpiryCleanup', () => {
   it('a connection becomes expired at expiresAt but is NOT deleted yet (within 6h)', async () => {
-    const now = new Date();
     const connId = 'conn-1';
 
     // Expired 1 minute ago — not yet past the 6h grace window
-    const expiresAt = new Date(now.getTime() - 60 * 1000);
-    
+
     // Mock newlyExpired
     mockDb.query.mockResolvedValueOnce({ 
       rows: [{ id: connId, room_id: ROOM_ID }] 
@@ -40,7 +36,6 @@ describe('runExpiryCleanup', () => {
   });
 
   it('removes a connection when expiresAt + 6h has passed', async () => {
-    const now = new Date();
     const connId = 'conn-expired';
 
     // Mock newlyExpired (empty, assuming we already notified or it's old)

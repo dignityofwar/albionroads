@@ -11,7 +11,7 @@
   "scripts": {
     "build": "tsc",
     "test": "vitest run",
-    "lint": "eslint src test --ext .ts"
+    "lint": "eslint src test"
   },
   "devDependencies": {
     "typescript": "catalog:",

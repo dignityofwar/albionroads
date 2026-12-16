@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import { Z_INDEX } from '@/constants/Layers';
 
-const props = defineProps<{
+defineProps<{
   modelValue: boolean;
 }>();
 

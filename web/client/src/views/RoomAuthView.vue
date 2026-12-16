@@ -74,7 +74,7 @@ async function authenticate() {
     store.setCredentials(props.id, token);
     track('authenticate_room');
     router.push({ path: `/rooms/${props.id}` });
-  } catch (e) {
+  } catch {
     authError.value = 'Network error, please check your connection';
   } finally {
     authenticating.value = false;

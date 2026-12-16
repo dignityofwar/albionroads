@@ -1,20 +1,11 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { setupTestApp } from './testApp.js';
-import type { FastifyInstance } from 'fastify';
 
 const VALID_ZONE_A = 'cases-ugumlos';
 const VALID_ZONE_B = 'casitos-alieam';
 
 const testApp = setupTestApp();
 const { roomId } = testApp;
-let app: FastifyInstance;
-let mockDb: any;
-let token: string;
-
-beforeEach(() => {
-  ({ app, mockDb, token } = testApp);
-});
-
 async function connectWs(roomIdParam: string): Promise<{ socket: import('ws').WebSocket; close: () => void }> {
   // We need to cast app as any or define types properly because app might be undefined
   const appInstance = testApp.app as any;

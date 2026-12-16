@@ -27,7 +27,7 @@ describe('ZoneCombobox filtering logic', () => {
       global: { plugins: [createPinia()] },
     });
     
-    // @ts-ignore
+    // @ts-expect-error reading component internals
     const filteredZones = wrapper.vm.filteredZones;
     const mappedZoneIds = new Set(['1', '2']);
     
@@ -58,7 +58,7 @@ describe('ZoneCombobox filtering logic', () => {
     // Set query
     await wrapper.find('[data-testid="zone-combobox-input"]').setValue('a');
 
-    // @ts-ignore
+    // @ts-expect-error reading component internals
     const filteredZones = wrapper.vm.filteredZones;
     
     // Check if any mapped zone exists
@@ -98,7 +98,7 @@ describe('ZoneCombobox filtering logic', () => {
     // Set query
     await wrapper.find('[data-testid="zone-combobox-input"]').setValue('a');
 
-    // @ts-ignore
+    // @ts-expect-error reading component internals
     const filteredZones = wrapper.vm.filteredZones;
     
     // Check if any mapped zone exists
@@ -127,10 +127,10 @@ describe('ZoneCombobox filtering logic', () => {
     });
     
     // Set query
-    // @ts-ignore
+    // @ts-expect-error reading component internals
     wrapper.vm.query = homeZone.name;
 
-    // @ts-ignore
+    // @ts-expect-error reading component internals
     const filteredZones = wrapper.vm.filteredZones;
     
     expect(filteredZones[0]?.id).toBe(homeZone.id);
@@ -147,7 +147,7 @@ describe('ZoneCombobox filtering logic', () => {
     
     // No query set - should still show hideouts
     
-    // @ts-ignore
+    // @ts-expect-error reading component internals
     const filteredZones = wrapper.vm.filteredZones;
     
     expect(filteredZones.length).toBeGreaterThan(0);
@@ -173,18 +173,18 @@ describe('ZoneCombobox filtering logic', () => {
     const zone = ZONES[0];
     
     // Set query to its name
-    // @ts-ignore
+    // @ts-expect-error reading component internals
     wrapper.vm.query = zone.name;
     
-    // @ts-ignore
+    // @ts-expect-error reading component internals
     let filteredZones = wrapper.vm.filteredZones;
     expect(filteredZones.some((z: any) => z.id === zone.id)).toBe(true);
 
     // Set query to something that would match its type but NOT its name
-    // @ts-ignore
+    // @ts-expect-error reading component internals
     wrapper.vm.query = zone.type;
     
-    // @ts-ignore
+    // @ts-expect-error reading component internals
     filteredZones = wrapper.vm.filteredZones;
     
     // Should NOT contain the zone if we are only searching by name

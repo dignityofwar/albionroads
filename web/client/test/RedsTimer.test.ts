@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils'
 import { describe, it, expect, vi } from 'vitest'
 import ZoneNode from '../src/components/flow/ZoneNode.vue'
 import { createTestingPinia } from '@pinia/testing'
-import { ref, nextTick } from 'vue'
+import { ref } from 'vue'
 
 describe('Reds Timer Logic', () => {
   const mountNode = (features: any = {}, now: number = Date.now()) => {

@@ -3,7 +3,7 @@ import { ref } from 'vue';
 import { useRoomStore } from '../stores/useRoomStore';
 import { Z_INDEX } from '@/constants/Layers';
 
-const props = defineProps<{
+defineProps<{
   modelValue: boolean;
 }>();
 
@@ -22,7 +22,7 @@ function close() {
 async function pasteFromClipboard() {
   try {
     importData.value = await navigator.clipboard.readText();
-  } catch (err) {
+  } catch {
     alert('Failed to read from clipboard');
   }
 }

@@ -3,7 +3,6 @@ import { mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import RoomView from '../src/views/RoomView.vue';
 import { useRoomStore } from '@/stores/useRoomStore';
-import { nextTick } from 'vue';
 
 // Mock Vue Flow
 vi.mock('@vue-flow/core', () => ({

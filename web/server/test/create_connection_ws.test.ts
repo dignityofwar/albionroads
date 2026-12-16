@@ -119,8 +119,6 @@ describe('WebSocket create_connection', () => {
     const { socket } = await connectWs(roomId);
     await authenticateSocket(socket);
 
-    const connId = '550e8400-e29b-41d4-a716-446655440000';
-
     // Mock DB sequence for a successful same-chain connection (no targetPosition)
     mockDb.query
       .mockResolvedValueOnce({ rows: [{ chain_id: CHAIN_A }] })  // fromZone chain lookup
