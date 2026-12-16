@@ -71,10 +71,13 @@ jobs:
     name: Integration tests (PostgreSQL)
     runs-on: ubuntu-latest
 
-    # Same major version as production (provisioning/docker-compose.yml).
+    # Same major version as production (provisioning/docker-compose.yml). Pulled
+    # through mirror.gcr.io, Google's cache of Docker Hub, which serves the
+    # same official image: anonymous Docker Hub pulls from GitHub's shared runner
+    # IPs get throttled (429), and fork PRs have no secrets to log in with.
     services:
       postgres:
-        image: postgres:16-alpine
+        image: mirror.gcr.io/library/postgres:16-alpine
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -113,9 +116,10 @@ jobs:
     name: Browser smoke test
     runs-on: ubuntu-latest
 
+    # Same image and mirror as the integration job, for the same reason.
     services:
       postgres:
-        image: postgres:16-alpine
+        image: mirror.gcr.io/library/postgres:16-alpine
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
