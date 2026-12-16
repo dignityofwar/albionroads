@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, nextTick, inject } from 'vue';
+import { ref, computed, watch, nextTick } from 'vue';
 import ZoneCombobox from './ZoneCombobox.vue';
 import TimeInput from './common/TimeInput.vue';
 import TagZone from './common/TagZone.vue';
@@ -12,10 +12,7 @@ import { Z_INDEX } from '@/constants/Layers';
 import TagExtras from "@/components/common/TagExtras.vue";
 import ChainIdPill from "@/components/common/ChainIdPill.vue";
 
-const props = defineProps<{}>();
-
 const store = useRoomStore();
-const goToNode = inject<(nodeId: string) => void>('goToNode');
 
 const toZoneContainer = ref<HTMLElement | null>(null);
 const timeInputContainer = ref<HTMLElement | null>(null);
@@ -27,7 +24,6 @@ const fromHandleId = ref<string | null>(null);
 const toZoneId = ref('');
 const toHandleId = ref<string | null>(null);
 const targetPosition = ref<{ x: number, y: number } | null>(null);
-const isLocked = computed(() => store.connections.length === 0);
 const isConnectionMode = ref(false);
 const warningMessage = ref('');
 const secondsRemaining = ref<number | null>(null);
@@ -43,16 +39,6 @@ const connectorDash = computed<'dashed' | 'dotted' | 'solid'>(() => {
   return 'solid';
 });
 const slots = ref<7 | 20>(7);
-const isRoadsZone = computed(() => {
-  if (!toZoneId.value) return false;
-  const zone = ZONE_BY_ID.get(toZoneId.value);
-  return zone?.type === 'roads';
-});
-const isHideoutZone = computed(() => {
-  if (!toZoneId.value) return false;
-  const zone = ZONE_BY_ID.get(toZoneId.value);
-  return !!(zone as any)?.isRoadsHideout;
-});
 const isRoyalOrOutlands = computed(() => {
   if (!toZoneId.value) return false;
   const zone = ZONE_BY_ID.get(toZoneId.value);
@@ -122,10 +108,6 @@ watch(isOpen, (newVal) => {
     warningMessage.value = '';
   }
 });
-
-function getZoneName(id: string) {
-  return ZONE_BY_ID.get(id)?.name ?? id;
-}
 
 const emit = defineEmits<{
   success: [message: string];

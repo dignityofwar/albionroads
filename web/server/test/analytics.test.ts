@@ -16,15 +16,6 @@ const VALID_ZONE_ID = 'qiient-al-nusom'; // valid roadsHideout home zone
 const VALID_ZONE_A = 'adrens-hill';
 const VALID_ZONE_B = 'anklesnag-mire';
 
-// ---------------------------------------------------------------------------
-// Helper: collect all table names targeted by query calls on a mockDb
-// ---------------------------------------------------------------------------
-function queriedTables(mockDb: any): string[] {
-  return mockDb.query.mock.calls
-    .map((c: any[]) => (typeof c[0] === 'string' ? c[0] : ''))
-    .filter(Boolean);
-}
-
 function hasAnalyticsQuery(mockDb: any, table: string, column?: string): boolean {
   return mockDb.query.mock.calls.some((c: any[]) => {
     const sql: string = typeof c[0] === 'string' ? c[0] : '';

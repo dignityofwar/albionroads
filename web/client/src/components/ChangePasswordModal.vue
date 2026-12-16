@@ -5,7 +5,7 @@ import { API_BASE_URL } from '../utils/api';
 import { track } from '@vercel/analytics';
 import { Z_INDEX } from '@/constants/Layers';
 
-const props = defineProps<{
+defineProps<{
   modelValue: boolean;
 }>();
 

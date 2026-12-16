@@ -94,13 +94,13 @@ function commitFeature(type: string) {
   emit('featureCount', type, count);
 }
 
-function onResourceKeydown(e: KeyboardEvent, type: string, size: 'small' | 'large') {
+function onResourceKeydown(e: KeyboardEvent, _type: string, _size: 'small' | 'large') {
   if (e.key === 'Enter') {
     (e.target as HTMLInputElement).blur();
   }
 }
 
-function onFeatureKeydown(e: KeyboardEvent, type: string) {
+function onFeatureKeydown(e: KeyboardEvent, _type: string) {
   if (e.key === 'Enter') {
     (e.target as HTMLInputElement).blur();
   }

@@ -4,7 +4,6 @@ import ZoneNode from '../src/components/flow/ZoneNode.vue'
 import { createTestingPinia } from '@pinia/testing'
 import { setActivePinia, createPinia } from 'pinia'
 import { ref } from 'vue'
-import { deleteConnection } from '../src/utils/roomOperations'
 import { useRoomStore } from '../src/stores/useRoomStore'
 
 vi.mock('../src/utils/roomOperations', () => ({

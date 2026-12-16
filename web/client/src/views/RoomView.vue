@@ -251,7 +251,6 @@ provide('openPopoverId', openPopoverId);
 
 const flowNodes = ref<any[]>([]);
 const flowEdges = ref<any[]>([]);
-const isSkippingAutoLayout = ref(false);
 let wasConnected = false;
 let draggingFromNodeId: string | null = null;
 let draggingFromHandleId: string | null = null;
@@ -323,7 +322,7 @@ watch(nodePositions, (newPositions) => {
   initialRedsHandled.value = true;
 }, { deep: true });
 
-watch([homeZoneId, nodePositions, connections, () => store.canEdit], (newVal, oldVal) => {
+watch([homeZoneId, nodePositions, connections, () => store.canEdit], () => {
     if (!homeZoneId.value) return;
 
     const existingNodeIds = new Set<string>();
@@ -368,7 +367,6 @@ watch([homeZoneId, nodePositions, connections, () => store.canEdit], (newVal, ol
     // 2. Map to VueFlow nodes
     const newNodes = positions.map((pos: NodePosition) => {
       const zone = ZONE_BY_ID.get(pos.zoneId);
-      const isDraggable = positions.length > 1;
       const isRoads = zone?.type === 'roads' || zone?.type === 'roadsHideout';
 
       return {
@@ -839,12 +837,6 @@ const activeResources = computed(() => {
   return result;
 });
 
-const hasAnySummaryItems = computed(() => {
-  return activeCores.value.length > 0 || 
-         activeCrystals.value.length > 0 || 
-         activeDungeons.value.length > 0 || 
-         activeChests.value.length > 0;
-});
 
 function goToNode(nodeId: string) {
   const node = flowNodes.value.find(n => n.id === nodeId) as any;
@@ -1052,12 +1044,8 @@ async function handleConnect(params: any) {
 
       const isReplacingCenter = existingRoadsHandle === 'center' || newRoadsHandle === 'center';
       const isMovingOtherEnd = existingRoadsHandle === newRoadsHandle;
-      // Reassigning the roads-side portal while keeping the non-roads handle pinned
-      // is just a handle reassignment, not a new portal link.
-      const isReassigningRoadsHandle = existingNonRoadsHandle === newNonRoadsHandle;
 
       if (!isReplacingCenter && !isMovingOtherEnd) {
-        const isLoop = wouldCreateLongerLoop(store.connections, params.source, params.target);
         reportForm.value?.setConnection(
           params.source,
           params.sourceHandle,
@@ -1087,7 +1075,6 @@ async function handleConnect(params: any) {
       const isMovingOtherEnd = existingSourceHandle === params.sourceHandle;
 
       if (!isReplacingCenter && !isMovingOtherEnd) {
-        const isLoop = wouldCreateLongerLoop(store.connections, params.source, params.target);
         reportForm.value?.setConnection(
           params.source,
           params.sourceHandle,
