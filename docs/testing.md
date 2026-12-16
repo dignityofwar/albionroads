@@ -19,6 +19,20 @@ Lint uses one flat config at the repo root (`eslint.config.mjs`): the recommende
 - **Room-guard dispatch:** the `authenticate` preHandler and WS write gate issue `ROOM_GUARD_SQL` (`src/utils/roomGuard.ts`) on every authenticated mutating request. `setupTestApp()` (and `wrapDbWithGuardDispatch()` for suites with their own `mockDb`) routes that exact SQL to a separate mock so it never consumes the per-test `mockResolvedValueOnce` stack. Default guard result = room row absent → unlocked/version-check skipped; set `context.guardRows = [{ password_version, locked }]` to simulate lock/rotation state (see `test/room_lock.test.ts`).
 - **HTTP tests** use Fastify's `app.inject()` (no live port). **WS tests** (`ws.test.ts`, `create_connection_ws.test.ts`) call `app.listen({ port: 0 })` and connect a real `ws` client, exercising the actual handshake/timeout/broadcast paths against the mocked DB.
 
+## server integration (`web/server/integration/`)
+
+The unit suite mocks `pg.Pool`, so it cannot see migrations, SQL errors, constraints, locks or transactions. A small integration suite runs the real app against a real PostgreSQL 16 database:
+
+```bash
+DATABASE_URL=postgres://user:pw@localhost:5432/albionroads_test pnpm --filter server test:integration
+```
+
+- **It wipes the database** (drops and recreates `public`) and refuses to run unless the database name contains `test`. Point it at a throwaway database, never the dev one.
+- Config: `web/server/vitest.integration.config.ts`; files are `integration/**/*.int.test.ts`; helpers in `integration/helpers.ts` (`openRoomSocket`, `waitFor`).
+- Covers: every migration applies to an empty database and re-running is a no-op; create room → auth → report connection → read back; and `rotate_zone` creating the first `room_node_memory` row, the 2026-08-06 deadlock (it times out if that insert goes through the pool inside the transaction).
+- CI runs it as the *Integration tests (PostgreSQL)* job in `test.yml`, against a `postgres:16-alpine` service container.
+- Keep it small: add a test here only for behaviour that depends on the real database. Everything else belongs in the fast mocked suite.
+
 ## client (`web/client/test/`)
 
 - **Config:** `web/client/vitest.config.ts` — jsdom, globals, `setupFiles: ['./test/setup.ts']`, same `@`/`shared` aliases as Vite, stubs for `__VERCEL_ENV__`/`__APP_VERSION__`/`__APP_COMMIT_SHA__`.
