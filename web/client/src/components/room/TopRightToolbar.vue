@@ -5,7 +5,7 @@ import { Z_INDEX } from '@/constants/Layers';
 defineProps<{
   cores: any[];
   crystals: any[];
-  portals: any[];
+  brecilienPortals: any[];
   dungeons: any[];
   chests: any[];
 }>();
@@ -21,7 +21,7 @@ const emit = defineEmits<{
     <RoomMapFeaturesToolbar
       :cores="cores"
       :crystals="crystals"
-      :portals="portals"
+      :brecilien-portals="brecilienPortals"
       :dungeons="dungeons"
       :chests="chests"
       @select="emit('select', $event)"

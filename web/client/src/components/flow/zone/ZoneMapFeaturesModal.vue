@@ -146,7 +146,7 @@ watch(() => props.isOpen, (open) => {
 <template>
   <Transition name="tray">
     <div v-if="isOpen" 
-      class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] rounded-xl shadow-2xl backdrop-blur-xl border p-4 text-left space-y-3 transition-all duration-300"
+      class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[384px] rounded-xl shadow-2xl backdrop-blur-xl border p-4 text-left space-y-3 transition-all duration-300"
       :class="[
         hasReds ? 'bg-red-950/90 border-red-500/50' : 'bg-gray-900/95 border-gray-700',
         Z_INDEX.MODAL
@@ -363,8 +363,11 @@ watch(() => props.isOpen, (open) => {
   appearance: none;
 }
 
+/* Four per row at the modal's width, so the seven features stay two rows deep.
+   The modal is centred on the node inside the zoomed canvas and cannot scroll,
+   so a third row would fall below the viewport at normal zoom levels. */
 .feature-item {
-  width: 83px;
+  width: 80px;
 }
 
 .section-label {

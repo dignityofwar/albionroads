@@ -782,7 +782,7 @@ const activeCrystals = computed(() => {
     .sort((a, b) => a.zoneName.localeCompare(b.zoneName));
 });
 
-const activePortals = computed(() => {
+const activeBrecilienPortals = computed(() => {
   return flowNodes.value
     .filter(node => node.data.features?.brecilienPortalPresent)
     .map(node => ({ zoneId: node.id, zoneName: node.data.zoneName }))
@@ -1595,7 +1595,7 @@ defineExpose({ flowNodes, onNodeDragStop, showToast, handleConnect, showConfirma
       <TopRightToolbar
         :cores="activeCores"
         :crystals="activeCrystals"
-        :portals="activePortals"
+        :brecilien-portals="activeBrecilienPortals"
         :dungeons="activeDungeons"
         :chests="activeChests"
         @select="goToNode"
@@ -1618,7 +1618,7 @@ defineExpose({ flowNodes, onNodeDragStop, showToast, handleConnect, showConfirma
       :active-resources="activeResources"
       :active-cores="activeCores"
       :active-crystals="activeCrystals"
-      :active-portals="activePortals"
+      :active-brecilien-portals="activeBrecilienPortals"
       :active-dungeons="activeDungeons"
       :active-chests="activeChests"
       @close="showMobileSummary = false"
