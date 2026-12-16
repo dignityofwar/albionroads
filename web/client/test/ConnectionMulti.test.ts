@@ -8,7 +8,7 @@ import { nextTick } from 'vue';
 // Mock Vue Flow
 vi.mock('@vue-flow/core', () => ({
   VueFlow: { 
-    template: '<div><slot /><slot name="connection-line" v-bind="{ sourceNode: { id: \'\' }, sourceHandle: { id: \'\' } }" /></div>' 
+    template: '<div><slot /></div>'
   },
   useVueFlow: () => ({
     onConnect: vi.fn(),

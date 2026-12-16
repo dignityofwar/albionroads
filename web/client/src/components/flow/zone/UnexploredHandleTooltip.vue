@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { TooltipProvider, TooltipRoot, TooltipTrigger, TooltipContent, TooltipPortal } from 'reka-ui';
 import BluePrompt from '@/components/ui/BluePrompt.vue';
-import {Z_INDEX} from "@/constants/Layers";
 
 const emit = defineEmits<{ dismiss: []; disable: [] }>();
 </script>
@@ -9,8 +8,6 @@ const emit = defineEmits<{ dismiss: []; disable: [] }>();
 <template>
   <BluePrompt
     pointing="left"
-    class="pointer-events-auto"
-    :class="[Z_INDEX.HANDLE_OVERLAY]"
     bounce
     :offset-y="-15"
     :offset-x="15"

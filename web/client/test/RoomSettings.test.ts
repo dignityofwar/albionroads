@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { setActivePinia, createPinia } from 'pinia';
 import RoomSettings from '../src/components/RoomSettings.vue';
+import { createTestRouter } from './testRouter';
 import { useRoomStore } from '@/stores/useRoomStore';
 import { useRoomMemoryStore } from '@/stores/useRoomMemoryStore';
 import type { RoomMemoryEntry } from 'shared';
@@ -21,7 +22,7 @@ afterEach(() => {
 
 describe('RoomSettings', () => {
   it('closes when clicking outside', async () => {
-    const wrapper = mount(RoomSettings, { attachTo });
+    const wrapper = mount(RoomSettings, { attachTo, global: { plugins: [createTestRouter()] } });
     
     // Find the gear icon
     const cog = wrapper.find('[data-testid="settings-cog"]');
@@ -49,7 +50,7 @@ describe('RoomSettings', () => {
 
     global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) } as Response);
 
-    const wrapper = mount(RoomSettings, { attachTo });
+    const wrapper = mount(RoomSettings, { attachTo, global: { plugins: [createTestRouter()] } });
     await (wrapper.vm as any).clearRoom();
     await nextTick();
 
@@ -70,7 +71,7 @@ describe('RoomSettings', () => {
 
     global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) } as Response);
 
-    const wrapper = mount(RoomSettings, { attachTo });
+    const wrapper = mount(RoomSettings, { attachTo, global: { plugins: [createTestRouter()] } });
     const setError = vi.fn();
     await (wrapper.vm as any).resetWithHistory('admin-secret', setError);
     await nextTick();
@@ -89,7 +90,7 @@ describe('RoomSettings', () => {
   });
 
   it('does not close when clicking inside', async () => {
-    const wrapper = mount(RoomSettings, { attachTo });
+    const wrapper = mount(RoomSettings, { attachTo, global: { plugins: [createTestRouter()] } });
     
     // Find the gear icon
     const cog = wrapper.find('[data-testid="settings-cog"]');
