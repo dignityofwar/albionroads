@@ -130,8 +130,11 @@ const isCityPortal = computed(() => isCityPortalZone(props.id));
 const outlineShapeClass = computed(() => (isCityPortal.value ? 'circle-shape' : 'diamond-shape'));
 // On a circle the top tip holds the north exit, so the chain pill and ping
 // button sit lower than on a diamond to keep clear of it.
-const chainPillStyle = computed<Record<string, string>>(() =>
-  isCityPortal.value ? { 'z-index': '30', top: '24px' } : { 'z-index': '30' });
+const chainPillStyle = computed<Record<string, string>>(() => {
+  const style: Record<string, string> = { 'z-index': '30' };
+  if (isCityPortal.value) style.top = '24px';
+  return style;
+});
 
 const handles = computed<CustomHandle[]>(() => {
   const h: CustomHandle[] = isCityPortal.value ? [
