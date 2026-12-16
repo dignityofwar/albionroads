@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { CAERLEON_RC_MAPS, CITY_PORTAL_PAIRS, getZoneCategory, isCityPortalPair, ZONE_BY_ID, ZONES } from '../src/zones.js';
+import { CAERLEON_RC_MAPS, CITY_PORTAL_PAIRS, getZoneCategory, isCityPortalPair, ZONE_BY_ID, ZONES, zoneLinkBlockedReason } from '../src/zones.js';
 
 describe('zone categorization', () => {
   describe('Royal Continent (RC)', () => {
@@ -267,5 +267,65 @@ describe('city portals', () => {
     expect(isCityPortalPair('bridgewatch-portal', 'bridgewatch')).toBe(true);
     expect(isCityPortalPair('bridgewatch', 'martlock-portal')).toBe(false);
     expect(isCityPortalPair('bridgewatch', 'sandrift-dunes')).toBe(false);
+  });
+});
+
+describe('zoneLinkBlockedReason', () => {
+  const z = (id: string) => {
+    const zone = ZONE_BY_ID.get(id);
+    if (!zone) throw new Error(`no zone ${id}`);
+    return zone;
+  };
+  const road = 'cases-ugumlos';
+  const hideout = ZONES.find((x) => x.type === 'roadsHideout')!.id;
+  const blocked = (a: string, b: string) => zoneLinkBlockedReason(z(a), z(b)) !== null;
+
+  it('blocks roads to a royal city or a city portal, in both directions', () => {
+    for (const r of [road, hideout]) {
+      expect(blocked(r, 'bridgewatch')).toBe(true);
+      expect(blocked('bridgewatch', r)).toBe(true);
+      expect(blocked(r, 'bridgewatch-portal')).toBe(true);
+      expect(blocked('bridgewatch-portal', r)).toBe(true);
+    }
+    expect(zoneLinkBlockedReason(z(road), z('thetford'))).toContain('Roads can\'t link directly');
+  });
+
+  describe('Royal Continent: road -> city is blocked, road -> royal zone -> city is valid', () => {
+    it('blocks road -> city directly', () => {
+      expect(blocked(road, 'bridgewatch')).toBe(true);
+    });
+    it('allows road -> royal zone', () => {
+      expect(blocked(road, 'bellever-tor')).toBe(false);
+    });
+    it('allows royal zone -> city', () => {
+      expect(blocked('bellever-tor', 'bridgewatch')).toBe(false);
+    });
+  });
+
+  describe('Outlands: road -> city portal is blocked, road -> Outlands zone -> city portal is valid', () => {
+    it('blocks road -> city portal directly', () => {
+      expect(blocked(road, 'bridgewatch-portal')).toBe(true);
+    });
+    it('allows road -> Outlands zone', () => {
+      expect(blocked(road, 'sandrift-dunes')).toBe(false);
+    });
+    it('allows Outlands zone -> city portal', () => {
+      expect(blocked('sandrift-dunes', 'bridgewatch-portal')).toBe(false);
+    });
+    it('allows city portal -> its own city', () => {
+      expect(blocked('bridgewatch-portal', 'bridgewatch')).toBe(false);
+    });
+  });
+
+  it('still allows roads to ordinary Royal Continent zones and other roads', () => {
+    expect(blocked(road, 'bellever-tor')).toBe(false);
+    expect(blocked(road, 'casitos-alieam')).toBe(false);
+  });
+
+  it('keeps the Royal <-> Outlands block, except a city and its own portal', () => {
+    expect(blocked('bellever-tor', 'sandrift-dunes')).toBe(true);
+    expect(blocked('bridgewatch', 'sandrift-dunes')).toBe(true);
+    expect(blocked('bridgewatch', 'martlock-portal')).toBe(true);
+    expect(blocked('bridgewatch', 'brecilien')).toBe(true);
   });
 });

@@ -33,7 +33,7 @@ import { Controls } from '@vue-flow/controls';
 import { formatExpiresIn } from '@/utils/formatters';
 import { addConnection, deleteConnection, deleteConnections, updateConnection } from '@/utils/roomOperations';
 import { connectionStyle } from '@/utils/connectionStyle';
-import { ZONE_BY_ID, type Connection, type NodePosition, type NodeFeatures, type ZoneType, wouldCreateLongerLoop, getDefaultHandles, getHandleFacing } from 'shared';
+import { ZONE_BY_ID, type Connection, type NodePosition, type NodeFeatures, type ZoneType, wouldCreateLongerLoop, getDefaultHandles, getHandleFacing, zoneLinkBlockedReason } from 'shared';
 // v1.2 splash retired with v1.3 (kept for reference / future announcements)
 // import V1dot2SplashModal from "@/components/version-announcements/V1dot2SplashModal.vue";
 import DonationPromptModal from '@/components/DonationPromptModal.vue';
@@ -934,6 +934,15 @@ async function handleConnect(params: any) {
   // Block same-zone connections
   if (params.source === params.target) {
     showToast('You cannot have same-zone connections.', 'error');
+    return;
+  }
+
+  // Block zone pairs that can never link directly (same rule as the Add Connection form)
+  const srcZone = ZONE_BY_ID.get(params.source);
+  const tgtZone = ZONE_BY_ID.get(params.target);
+  const blockedReason = srcZone && tgtZone ? zoneLinkBlockedReason(srcZone, tgtZone) : null;
+  if (blockedReason) {
+    showToast(blockedReason, 'error');
     return;
   }
 

@@ -51,6 +51,39 @@ export function isCityPortalPair(a: string, b: string): boolean {
   return CITY_PORTAL_PAIRS.get(a) === b || PORTAL_TO_CITY.get(a) === b;
 }
 
+const CITY_IDS: ReadonlySet<string> = new Set(CITY_PORTAL_PAIRS.keys());
+const CITY_PORTAL_IDS: ReadonlySet<string> = new Set(CITY_PORTAL_PAIRS.values());
+
+const isRoyalType = (type: string) => type.startsWith('royal');
+const isRoadsType = (type: string) => type === 'roads' || type === 'roadsHideout';
+
+/**
+ * Why two zones can never be linked directly, or null when they can. One
+ * source of truth for the Add Connection form and drag-to-connect on the map.
+ *
+ * - Royal Continent <-> Outlands/other: blocked, except a city and its own portal.
+ * - Roads <-> a royal city or a city portal: blocked. A road reaches a city
+ *   portal through an ordinary Outlands zone, never directly.
+ */
+export function zoneLinkBlockedReason(
+  a: { id: string; type: string },
+  b: { id: string; type: string },
+): string | null {
+  if (isCityPortalPair(a.id, b.id)) return null;
+
+  const cityOrPortal = (z: { id: string }) => CITY_IDS.has(z.id) || CITY_PORTAL_IDS.has(z.id);
+  if ((isRoadsType(a.type) && cityOrPortal(b)) || (isRoadsType(b.type) && cityOrPortal(a))) {
+    return 'Roads can\'t link directly to a royal city or a city portal. Go through an Outlands zone instead.';
+  }
+
+  const outlandsOrOther = (t: string) => t === 'outlands' || t === 'other';
+  if ((isRoyalType(a.type) && outlandsOrOther(b.type)) || (isRoyalType(b.type) && outlandsOrOther(a.type))) {
+    return 'Royal Continent zones can\'t link directly to the Outlands, except a city to its own portal.';
+  }
+
+  return null;
+}
+
 export function getZoneCategory(name: string, type: string): string | undefined {
   if (type.startsWith('royal')) {
     if (CAERLEON_RC_MAPS.has(name)) return 'Caerleon RC';
