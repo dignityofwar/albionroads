@@ -157,4 +157,40 @@ describe('WebSocket create_connection', () => {
 
     socket.close();
   });
+
+  it('accepts a permanent connection from a royal city to its own Outlands portal zone', async () => {
+    await app.listen({ port: 0 });
+    const { socket } = await connectWs(roomId);
+    await authenticateSocket(socket);
+
+    mockDb.query
+      .mockResolvedValueOnce({ rows: [{ chain_id: CHAIN_A }] })  // fromZone chain lookup
+      .mockResolvedValueOnce({ rows: [{ chain_id: CHAIN_A }] })  // toZone chain lookup
+      .mockResolvedValueOnce({ rows: [] })                        // existing connections (no cycle)
+      .mockResolvedValueOnce({ rows: [], rowCount: 1 })           // UPDATE slots on toZone
+      .mockResolvedValueOnce({ rows: [], rowCount: 1 })           // UPDATE lastUpdatedAt on fromZone
+      .mockResolvedValueOnce({ rows: [] })                        // SELECT node positions
+      .mockResolvedValueOnce({ rows: [], rowCount: 1 })           // INSERT connection
+      .mockResolvedValueOnce({ rows: [], rowCount: 1 });          // trackRoomModified
+
+    const reply = await new Promise<any>((resolve) => {
+      socket.on('message', (data) => {
+        const msg = JSON.parse(data.toString());
+        if (msg.type === 'connection_added' || msg.type === 'error') resolve(msg);
+      });
+      socket.send(JSON.stringify({
+        type: 'create_connection',
+        fromZoneId: 'bridgewatch',
+        toZoneId: 'bridgewatch-portal',
+        permanent: true,
+      }));
+    });
+
+    expect(reply.type).toBe('connection_added');
+    expect(reply.connection.fromZoneId).toBe('bridgewatch');
+    expect(reply.connection.toZoneId).toBe('bridgewatch-portal');
+    expect(reply.connection.permanent).toBe(true);
+
+    socket.close();
+  });
 });
