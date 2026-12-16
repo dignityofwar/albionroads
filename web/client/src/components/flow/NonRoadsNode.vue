@@ -128,6 +128,10 @@ async function handleDelete() {
 // signposts) instead of the four fixed diamond handles.
 const isCityPortal = computed(() => isCityPortalZone(props.id));
 const outlineShapeClass = computed(() => (isCityPortal.value ? 'circle-shape' : 'diamond-shape'));
+// On a circle the top tip holds the north exit, so the chain pill and ping
+// button sit lower than on a diamond to keep clear of it.
+const chainPillStyle = computed<Record<string, string>>(() =>
+  isCityPortal.value ? { 'z-index': '30', top: '24px' } : { 'z-index': '30' });
 
 const handles = computed<CustomHandle[]>(() => {
   const h: CustomHandle[] = isCityPortal.value ? [
@@ -159,7 +163,7 @@ const handles = computed<CustomHandle[]>(() => {
 
 <template>
   <div class="non-roads-node relative" :class="{ 'ghost-node': props.data.isGhost }">
-    <ChainIdPill :zone-id="props.id" :position-style="{  'z-index': '30' }" />
+    <ChainIdPill :zone-id="props.id" :position-style="chainPillStyle" />
     <div :class="[isConnecting ? 'connecting-mode' : '']">
         <ZoneNodeHandles
           :node-id="props.id"
@@ -205,7 +209,7 @@ const handles = computed<CustomHandle[]>(() => {
       @mouseleave="isHovered = false"
     >
       <!-- Ping Button (top tip) -->
-      <div class="absolute left-1/2 -translate-x-1/2 top-9" :class="Z_INDEX.CONTENT_LOW">
+      <div class="absolute left-1/2 -translate-x-1/2" :class="[Z_INDEX.CONTENT_LOW, isCityPortal ? 'top-[52px]' : 'top-9']">
         <PingButton @ping="handlePing" />
       </div>
 

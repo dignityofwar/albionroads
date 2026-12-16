@@ -50,6 +50,11 @@ describe('City portal zone node', () => {
     expect(wrapper.find('.diamond-shape').exists()).toBe(false)
   })
 
+  it('drops the ping button below the north exit on a circle', () => {
+    expect(mountNode('lymhurst-portal').find('.top-\\[52px\\]').exists()).toBe(true)
+    expect(mountNode('thetford').find('.top-\\[52px\\]').exists()).toBe(false)
+  })
+
   it('keeps the diamond and its four fixed handles for other non-roads zones', () => {
     const wrapper = mountNode('thetford')
     expect(handleIds(wrapper)).toEqual(['center', 'nw', 'ne', 'se', 'sw'])
