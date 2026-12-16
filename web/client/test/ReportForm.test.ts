@@ -286,4 +286,33 @@ describe('ReportForm', () => {
     expect(vm.isOpen).toBe(false);
     wrapper.unmount();
   });
+
+  describe('city portals', () => {
+    function incompatibleIds(wrapper: VueWrapper<any>): string[] {
+      return wrapper.findComponent({ name: 'ZoneCombobox' }).props('incompatibleIds') ?? [];
+    }
+
+    it('lets a city link to its own Outlands portal zone', async () => {
+      const wrapper = await mountForm();
+      (wrapper.vm as any).fromZoneId = 'bridgewatch';
+      await nextTick();
+      const ids = incompatibleIds(wrapper);
+      expect(ids).not.toContain('bridgewatch-portal');
+      // Other cities' portals and ordinary Outlands zones stay blocked.
+      expect(ids).toContain('martlock-portal');
+      expect(ids).toContain('sandrift-dunes');
+      wrapper.unmount();
+    });
+
+    it('lets a city portal link back to its city, and onward to the Outlands', async () => {
+      const wrapper = await mountForm();
+      (wrapper.vm as any).fromZoneId = 'thetford-portal';
+      await nextTick();
+      const ids = incompatibleIds(wrapper);
+      expect(ids).not.toContain('thetford');
+      expect(ids).not.toContain('widemoor-shore');
+      expect(ids).toContain('martlock');
+      wrapper.unmount();
+    });
+  });
 });
