@@ -24,6 +24,20 @@ pnpm lint                          # eslint, all packages
 - **Patterns:** `@vue/test-utils` `mount` and/or `@testing-library/vue`; Pinia via `setActivePinia(createPinia())`; common `vi.mock`s for `@vercel/analytics`, `vue-router`, `../src/utils/api`, and stubbed `global.fetch`.
 - **Coverage** (~50 files): store reducers (`test/stores/useRoomStore.test.ts`, sync/reset/ping), plot-route BFS (`PlotRoute.test.ts`), components (`RoomView`, `ReportForm`, `ZoneCombobox`, `RoomAuthView`, …), a large body of connection/handle/geometry tests (`ConnectionEdge`, `ConnectionPath*`, `ZoneNodeHandles`, `rotation`, `DisabledHandles`, …), and pure utils (`connectionStyle`, `treeQuery`, `formatters`).
 
+## browser smoke test (`web/client/e2e/`)
+
+One Playwright test drives the real client against the real server and a real PostgreSQL database: create a room through the UI, join it from a second browser context with the password, report a connection as the first user, and check it appears live for the second.
+
+```bash
+DATABASE_URL=postgres://user:pw@localhost:5432/albionroads_e2e_test pnpm --filter client test:e2e
+```
+
+- `web/client/playwright.config.ts` starts the API server (`tsx src/index.ts`, which migrates the database on boot) and Vite on :5173, or reuses ones already running locally. Build `shared` first.
+- First run locally: `pnpm --filter client exec playwright install chromium`, or set `PLAYWRIGHT_CHROMIUM_PATH` to an existing Chromium.
+- Files are `e2e/*.e2e.ts`, so Vitest never picks them up. Failure traces land in `web/client/test-results/`; CI uploads them as an artifact.
+- CI runs it as the *Browser smoke test* job in `test.yml`.
+- Keep it to a happy path or two. A browser test is slow and brittle compared with a component test, so only add one for something that needs every layer at once.
+
 ## shared (`web/shared/test/`)
 
 - Node env. Suites: `zonesAdapter.test.ts` (GameMap→Zone mapping), `zoneCategorization.test.ts` (exhaustive `getZoneCategory` coverage), `connections.test.ts` (cycle/loop detection), `rotation.test.ts` (rotation math + handle canonicalization).
