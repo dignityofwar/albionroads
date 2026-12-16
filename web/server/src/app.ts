@@ -36,6 +36,9 @@ export async function buildApp(options: AppOptions) {
       'https://albion-mapper-client.vercel.app',
       'https://albion-mapper-client-git-testing-maelstromeous-projects.vercel.app',
       /^https:\/\/albion-roads-mapper-[a-z0-9]+-maelstromeous-projects\.vercel\.app$/,
+      // Current Vercel project: branch previews (albionroads-git-<branch>-…) and
+      // per-deployment URLs (albionroads-<hash>-…), all under the team's own scope.
+      /^https:\/\/albionroads-[a-z0-9-]+-maelstromeous-projects\.vercel\.app$/,
       'http://10.0.5.2',
       'https://10.0.5.2',
       /^http:\/\/localhost(:\d+)?$/,
