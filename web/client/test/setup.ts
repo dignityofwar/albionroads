@@ -1,6 +1,8 @@
 import '@testing-library/jest-dom';
 import { cleanup } from '@testing-library/vue';
 import { afterEach } from 'vitest';
+import { config } from '@vue/test-utils';
+import { installVueWarningGuard } from './vueWarnings';
 
 // Auto-cleanup after each test (mirrors @testing-library/react behaviour)
 afterEach(() => {
@@ -27,3 +29,15 @@ Object.defineProperty(globalThis, 'localStorage', {
   value: localStorageMock,
   writable: true,
 });
+
+// RoomView provides these to its descendants. Components mounted on their own
+// get no-op stand-ins so they don't warn; a test can still pass its own via
+// `global.provide`, which takes precedence.
+config.global.provide = {
+  showToast: () => {},
+  showPingToast: () => {},
+  goToNode: () => {},
+};
+
+// Any Vue warning fails the test that caused it (see ./vueWarnings.ts).
+installVueWarningGuard();

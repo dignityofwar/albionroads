@@ -6,6 +6,7 @@ import { useRoomStore } from '@/stores/useRoomStore';
 import LockRoomModal from '../src/components/LockRoomModal.vue';
 import LockedRoomFrame from '../src/components/room/LockedRoomFrame.vue';
 import RoomSettings from '../src/components/RoomSettings.vue';
+import { createTestRouter } from './testRouter';
 
 // Mock WebSocket — the lock flow reconnects the socket after swapping tokens.
 (global as any).WebSocket = class {
@@ -407,7 +408,7 @@ describe('RoomSettings — lock room entry', () => {
   });
 
   it('shows a closed padlock "Lock room" action below Change password when unlocked', async () => {
-    const wrapper = mount(RoomSettings, { attachTo });
+    const wrapper = mount(RoomSettings, { attachTo, global: { plugins: [createTestRouter()] } });
     await wrapper.find('[data-testid="settings-cog"]').trigger('click');
 
     const lockToggle = wrapper.find('[data-testid="settings-lock-room-toggle"]');
@@ -427,7 +428,7 @@ describe('RoomSettings — lock room entry', () => {
     const store = useRoomStore();
     store.applyMessage({ type: 'room_lock_changed', locked: true } as any);
 
-    const wrapper = mount(RoomSettings, { attachTo });
+    const wrapper = mount(RoomSettings, { attachTo, global: { plugins: [createTestRouter()] } });
     await wrapper.find('[data-testid="settings-cog"]').trigger('click');
 
     const lockToggle = wrapper.find('[data-testid="settings-lock-room-toggle"]');
@@ -438,7 +439,7 @@ describe('RoomSettings — lock room entry', () => {
   });
 
   it('opens the lock modal when clicked', async () => {
-    const wrapper = mount(RoomSettings, { attachTo });
+    const wrapper = mount(RoomSettings, { attachTo, global: { plugins: [createTestRouter()] } });
     await wrapper.find('[data-testid="settings-cog"]').trigger('click');
     await wrapper.find('[data-testid="settings-lock-room-toggle"]').trigger('click');
     await nextTick();

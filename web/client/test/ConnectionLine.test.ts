@@ -27,7 +27,11 @@ describe('ConnectionLine', () => {
     sourceNode: { data: {} },
     sourceHandle: { id: 'h1' },
     isOccupied: false,
+    targetNode: null,
     targetHandle: null,
+    markerStart: '',
+    markerEnd: '',
+    connectionStatus: null,
   };
 
   it('renders ghost diamond when not occupied and no target handle', () => {

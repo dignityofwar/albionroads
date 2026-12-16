@@ -66,7 +66,7 @@ watch(() => store.lastPing, (ping) => {
 });
 const isIsolated = computed(() => store.isNodeIsolated(props.id, now.value));
 const isExpired = computed(() => store.isNodeExpired(props.id, now.value));
-const isRestricted = computed(() => isIsolated.value || isExpired.value);
+const isRestricted = computed(() => Boolean(isIsolated.value || isExpired.value));
 const hasReds = computed(() => !!props.data.features?.reds);
 
 const { onConnectStart, onConnectEnd } = useVueFlow();

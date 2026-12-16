@@ -79,7 +79,7 @@ const now = inject<Ref<number>>('globalNow', ref(Date.now()));
 
 const isIsolated = computed(() => store.isNodeIsolated(props.id, now.value));
 const isExpired = computed(() => store.isNodeExpired(props.id, now.value));
-const isRestricted = computed(() => isIsolated.value || isExpired.value);
+const isRestricted = computed(() => Boolean(isIsolated.value || isExpired.value));
 const isUnexplored = computed(() => !props.data.isChainSource && !props.data.isGhost && !props.data.explored);
 
 const isRoadsHideout = computed(() => props.data.type === 'roadsHideout');

@@ -36,7 +36,8 @@ DATABASE_URL=postgres://user:pw@localhost:5432/albionroads_test pnpm --filter se
 ## client (`web/client/test/`)
 
 - **Config:** `web/client/vitest.config.ts` — jsdom, globals, `setupFiles: ['./test/setup.ts']`, same `@`/`shared` aliases as Vite, stubs for `__VERCEL_ENV__`/`__APP_VERSION__`/`__APP_COMMIT_SHA__`.
-- **Setup** (`test/setup.ts`): `@testing-library/jest-dom`, auto-`cleanup()`, stubs `scrollIntoView` (jsdom gap), in-memory `localStorage` mock.
+- **Setup** (`test/setup.ts`): `@testing-library/jest-dom`, auto-`cleanup()`, stubs `scrollIntoView` (jsdom gap), in-memory `localStorage` mock, no-op `provide`s for RoomView's `showToast` / `showPingToast` / `goToNode`.
+- **Vue warnings fail tests.** `test/vueWarnings.ts` records every Vue warning and fails the test that emitted it, so fix the cause (pass the prop, mount with `createTestRouter()` from `test/testRouter.ts`, etc.). A test that expects a warning drains it with `takeVueWarnings()`.
 - **Patterns:** `@vue/test-utils` `mount` and/or `@testing-library/vue`; Pinia via `setActivePinia(createPinia())`; common `vi.mock`s for `@vercel/analytics`, `vue-router`, `../src/utils/api`, and stubbed `global.fetch`.
 - **Coverage** (~50 files): store reducers (`test/stores/useRoomStore.test.ts`, sync/reset/ping), plot-route BFS (`PlotRoute.test.ts`), components (`RoomView`, `ReportForm`, `ZoneCombobox`, `RoomAuthView`, …), a large body of connection/handle/geometry tests (`ConnectionEdge`, `ConnectionPath*`, `ZoneNodeHandles`, `rotation`, `DisabledHandles`, …), and pure utils (`connectionStyle`, `treeQuery`, `formatters`).
 
