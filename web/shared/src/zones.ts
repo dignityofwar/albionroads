@@ -1,5 +1,6 @@
 import mapsData from '../data/maps.json' with { type: 'json' };
 import type { GameMap, Zone, ZoneType } from './types.js';
+import { isCityPortalToPortal } from './portalExits.js';
 
 const isRoadsHome = (name: string) => /^[^-\s]+-[^-\s]+-[^-\s]+$/.test(name);
 
@@ -64,12 +65,17 @@ const isRoadsType = (type: string) => type === 'roads' || type === 'roadsHideout
  * - Royal Continent <-> Outlands/other: blocked, except a city and its own portal.
  * - Roads <-> a royal city or a city portal: blocked. A road reaches a city
  *   portal through an ordinary Outlands zone, never directly.
+ * - City portal <-> another city portal: blocked.
  */
 export function zoneLinkBlockedReason(
   a: { id: string; type: string },
   b: { id: string; type: string },
 ): string | null {
   if (isCityPortalPair(a.id, b.id)) return null;
+
+  if (isCityPortalToPortal(a.id, b.id)) {
+    return 'City portal zones can\'t link directly to each other.';
+  }
 
   const cityOrPortal = (z: { id: string }) => CITY_IDS.has(z.id) || CITY_PORTAL_IDS.has(z.id);
   if ((isRoadsType(a.type) && cityOrPortal(b)) || (isRoadsType(b.type) && cityOrPortal(a))) {

@@ -4,6 +4,7 @@ import {
   getCityPortalExitHandles,
   getCityPortalExits,
   isAllowedHandleForZone,
+  isCityPortalToPortal,
   isCityPortalZone,
 } from '../src/portalExits.js';
 import { CITY_PORTAL_PAIRS, ZONE_BY_ID } from '../src/zones.js';
@@ -33,6 +34,12 @@ describe('city portal exits', () => {
     const handles = getCityPortalExitHandles('lymhurst-portal');
     expect(handles).toHaveLength(8);
     for (const h of handles) expect(getHandleFacing(h.left, h.top)).toBe(h.id);
+  });
+
+  it('flags a road between two city portal zones', () => {
+    expect(isCityPortalToPortal('thetford-portal', 'bridgewatch-portal')).toBe(true);
+    expect(isCityPortalToPortal('thetford-portal', 'thetford')).toBe(false);
+    expect(isCityPortalToPortal('thetford-portal', 'widemoor-shore')).toBe(false);
   });
 
   describe('isAllowedHandleForZone', () => {

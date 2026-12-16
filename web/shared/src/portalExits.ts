@@ -62,3 +62,8 @@ export function isAllowedHandleForZone(zoneId: string, handleId: string | null |
   if (!handleId || handleId === 'center' || handleId === 'center-overlay') return true;
   return (getCityPortalExits(zoneId) as string[]).includes(handleId);
 }
+
+/** No road runs directly between two city portal zones. */
+export function isCityPortalToPortal(a: string, b: string): boolean {
+  return isCityPortalZone(a) && isCityPortalZone(b);
+}

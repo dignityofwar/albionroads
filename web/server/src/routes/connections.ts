@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { randomUUID } from 'node:crypto';
-import {BulkDeleteConnectionsBodySchema, CreateConnectionBodySchema, getDefaultHandles, inferRotationFromHandles, isAllowedHandleForZone, UpdateConnectionBodySchema, ZONE_BY_ID} from 'shared';
+import {BulkDeleteConnectionsBodySchema, CreateConnectionBodySchema, getDefaultHandles, inferRotationFromHandles, isAllowedHandleForZone, isCityPortalToPortal, UpdateConnectionBodySchema, ZONE_BY_ID} from 'shared';
 import type { Connection, RoomMemoryEntry } from 'shared';
 import { broadcast } from '../broadcast.js';
 import { getInitialFeatures } from '../utils/nodeFeatures.js';
@@ -105,6 +105,10 @@ export async function connectionRoutes(app: FastifyInstance): Promise<void> {
 
     if (!ZONE_BY_ID.has(toZoneId)) {
       return reply.status(400).send({ error: 'toZoneId not found in zone catalogue' });
+    }
+
+    if (isCityPortalToPortal(fromZoneId, toZoneId)) {
+      return reply.status(400).send({ error: 'City portal zones cannot connect to each other' });
     }
 
     if (!isAllowedHandleForZone(fromZoneId, fromHandleId) || !isAllowedHandleForZone(toZoneId, toHandleId)) {

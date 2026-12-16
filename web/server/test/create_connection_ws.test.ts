@@ -87,6 +87,30 @@ describe('WebSocket create_connection', () => {
     socket.close();
   });
 
+  it('sends error when a road joins two city portal zones', async () => {
+    await app.listen({ port: 0 });
+    const { socket } = await connectWs(roomId);
+    await authenticateSocket(socket);
+
+    const errorMsg = await new Promise<any>((resolve) => {
+      socket.on('message', (data) => {
+        const msg = JSON.parse(data.toString());
+        if (msg.type === 'error') resolve(msg);
+      });
+      socket.send(JSON.stringify({
+        type: 'create_connection',
+        fromZoneId: 'bridgewatch-portal',
+        fromHandleId: 'nw',
+        toZoneId: 'thetford-portal',
+        toHandleId: 'se',
+        permanent: true,
+      }));
+    });
+
+    expect(errorMsg.message).toBe('City portal zones cannot connect to each other');
+    socket.close();
+  });
+
   it('sends error when a road uses a closed exit on a city portal zone', async () => {
     await app.listen({ port: 0 });
     const { socket } = await connectWs(roomId);

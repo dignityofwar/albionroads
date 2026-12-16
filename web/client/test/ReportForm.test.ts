@@ -314,6 +314,16 @@ describe('ReportForm', () => {
       expect(ids).toContain('martlock');
       wrapper.unmount();
     });
+
+    it('blocks a city portal zone from linking to another city portal zone', async () => {
+      const wrapper = await mountForm();
+      (wrapper.vm as any).fromZoneId = 'thetford-portal';
+      await nextTick();
+      const ids = incompatibleIds(wrapper);
+      expect(ids).toContain('bridgewatch-portal');
+      expect(ids).toContain('lymhurst-portal');
+      wrapper.unmount();
+    });
   });
 
   describe('roads and cities', () => {

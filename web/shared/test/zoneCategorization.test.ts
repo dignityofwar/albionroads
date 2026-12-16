@@ -290,6 +290,15 @@ describe('zoneLinkBlockedReason', () => {
     expect(zoneLinkBlockedReason(z(road), z('thetford'))).toContain('Roads can\'t link directly');
   });
 
+  it('blocks one city portal zone linking to another', () => {
+    expect(blocked('bridgewatch-portal', 'thetford-portal')).toBe(true);
+    expect(blocked('thetford-portal', 'bridgewatch-portal')).toBe(true);
+    expect(zoneLinkBlockedReason(z('lymhurst-portal'), z('martlock-portal'))).toContain('City portal zones');
+    // A portal still reaches its city and ordinary Outlands zones.
+    expect(blocked('thetford-portal', 'thetford')).toBe(false);
+    expect(blocked('thetford-portal', 'widemoor-shore')).toBe(false);
+  });
+
   describe('Royal Continent: road -> city is blocked, road -> royal zone -> city is valid', () => {
     it('blocks road -> city directly', () => {
       expect(blocked(road, 'bridgewatch')).toBe(true);
