@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "sync-maps": "tsx scripts/syncMaps.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "shared": "workspace:*",
