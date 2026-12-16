@@ -58,6 +58,11 @@ jobs:
       - name: Test map-parser
         run: pnpm --filter map-parser test
 
+      # map-parser runs through tsx, which strips types without checking them,
+      # and it has no build step, so nothing else would catch a type error.
+      - name: Typecheck map-parser
+        run: pnpm --filter map-parser typecheck
+
       # Covers the client's vue-tsc typecheck, which the suites don't.
       - name: Build
         run: pnpm build
