@@ -62,6 +62,48 @@ jobs:
       - name: Build
         run: pnpm build
 
+  integration:
+    name: Integration tests (PostgreSQL)
+    runs-on: ubuntu-latest
+
+    # Same major version as production (provisioning/docker-compose.yml).
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: albionroads_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.22.2
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build shared
+        run: pnpm --filter shared build
+
+      - name: Test server against PostgreSQL
+        run: pnpm --filter server test:integration
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/albionroads_test
+
   e2e:
     name: Browser smoke test
     runs-on: ubuntu-latest
