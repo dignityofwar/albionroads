@@ -9,6 +9,7 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
     "lint": "eslint src test --ext .ts",
     "seed": "tsx fixtures/seed.ts",
     "migrate": "node-pg-migrate"
