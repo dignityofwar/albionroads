@@ -1,4 +1,4 @@
-import { getDefaultHandles, type ZoneType } from 'shared';
+import { getCityPortalExitHandles, getDefaultHandles, type ZoneType } from 'shared';
 
 export const isCenter = (id?: string | null) => id === 'center' || id === 'center-overlay';
 
@@ -67,7 +67,13 @@ export function getTrueHandleCenter(node: any, handleId: string | null | undefin
     { id: 'sw', left: '25%', top: '75%' },
   ];
 
-  const allHandleDefs = [...(customHandles ?? []), ...defaultHandles, ...nonRoadsFixedHandles];
+  // City portal zones replace the diamond handles with their open exits on a circle.
+  const portalExitHandles = node.id ? getCityPortalExitHandles(node.id) : [];
+  const allHandleDefs = [
+    ...(customHandles ?? []),
+    ...defaultHandles,
+    ...(portalExitHandles.length > 0 ? portalExitHandles : nonRoadsFixedHandles),
+  ];
   const handleDef = handleId ? allHandleDefs.find((h: any) => h.id === handleId) : null;
 
   const nodeW = node.dimensions?.width ?? 0;

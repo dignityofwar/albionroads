@@ -97,6 +97,7 @@ Beyond Zod shape checks, enforced in route/operation code:
 - **Chain membership:** the source zone must already be on the map with a `chain_id`; the target must not belong to a *different* chain (no cross-chain bridges).
 - **No duplicate edges** (WS create): rejects a connection duplicating an existing edge in either direction.
 - **Handle occupancy:** an existing non-expired connection on the same source handle (with `center` normalized) → 400.
+- **City portal exits** (WS + HTTP create, PATCH): on a city portal zone a handle must be `center` or one of its open exits (`isAllowedHandleForZone`, `shared/src/portalExits.ts`) → closed exits are rejected with `That exit is closed on this portal zone`.
 - **Disabled handles** (HTTP create): `custom_handles` entries with `disabled: true` on either endpoint → 400.
 - **Rotation/handle self-heal:** `operations/update_node_positions.ts` and `operations/rotate_zone.ts` re-infer rotation from handles (`shared/src/rotation.ts`) and canonicalize when stored rotation disagrees — handles win.
 - **Memory dedup:** roads-zone sighting timestamps appended only if >3 h since the last one.
