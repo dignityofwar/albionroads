@@ -4,7 +4,7 @@ import { useRoomStore } from '../stores/useRoomStore';
 import { API_BASE_URL } from '../utils/api';
 import { Z_INDEX } from '@/constants/Layers';
 
-const props = defineProps<{
+defineProps<{
   modelValue: boolean;
 }>();
 

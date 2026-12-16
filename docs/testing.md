@@ -9,6 +9,8 @@ pnpm --filter server exec vitest run test/ws.test.ts   # one file
 pnpm lint                          # eslint, all packages
 ```
 
+Lint uses one flat config at the repo root (`eslint.config.mjs`): the recommended JS, typescript-eslint and `eslint-plugin-vue` essential rules, with `no-explicit-any` off. Formatting is left to Prettier. CI runs `pnpm lint` before the suites.
+
 ## server (`web/server/test/`)
 
 - **Config:** `web/server/vitest.config.ts` — node env, **`pool: 'forks'` with `singleFork: true`** (tests run serially in one process). This matters: the broadcast registry and marco/polo heartbeat use module-level global state, so parallel workers would interfere. Keep new tests compatible with serial execution and clean up sockets/intervals.

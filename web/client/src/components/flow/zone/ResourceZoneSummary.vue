@@ -3,7 +3,7 @@ import { ZoneType } from 'shared';
 import TagTier from '../../common/TagTier.vue';
 import ChainIdPill from '../../common/ChainIdPill.vue';
 
-const props = defineProps<{
+defineProps<{
   zones: { zoneId: string; zoneName: string; tier: number; type: ZoneType; small?: number; large?: number }[];
 }>();
 

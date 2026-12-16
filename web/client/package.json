@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "lint": "eslint src test --ext .ts,.vue"
+    "lint": "eslint src test"
   },
   "dependencies": {
     "@pinia/testing": "^0.1.6",

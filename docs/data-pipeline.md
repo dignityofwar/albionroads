@@ -26,6 +26,7 @@ Other shared modules (barrel: `web/shared/src/index.ts`):
 - `types.ts` — all domain interfaces, Zod request schemas, and the `ServerMessage`/`ClientMessage` WS unions ([websocket-protocol.md](websocket-protocol.md)). Also the chain colour palette (`CHAIN_COLOR_PALETTE`, `defaultChainColor`).
 - `connections.ts` — `wouldCreateCycle` (direct A↔B) and `wouldCreateLongerLoop` (BFS, 3+ zone loops).
 - `handles.ts` — handle geometry: `getDefaultHandles`, `getHandleFacing`, `getOppositeHandleId`, `getShapeHandlePositions(shape)` (fixed 6-point perimeter per shape letter `c,f,h,o,p,s,t,x`).
+- `portalExits.ts` — the city portal zones' road exits (8 compass points, minus each zone's closed ones from the in-game signposts): `CITY_PORTAL_CLOSED_EXITS`, `getCityPortalExits`, `getCityPortalExitHandles`, `isAllowedHandleForZone`. Kept in code because the feed has no exits and `maps.json` is generated; edit the map here when an exit opens or closes.
 - `rotation.ts` — 0–3 clockwise 90°-step rotation model: `normalizeRotationSteps`, `rotationStepsToDegrees`, `inferRotationFromHandles`, `canonicalizeHandlesForRotation`, `inferRotationForZone`.
 
 ## map-parser
