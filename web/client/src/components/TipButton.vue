@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue';
-// @ts-ignore
+// @ts-expect-error vue-kofi ships no type declarations
 import VueKofi from 'vue-kofi';
 import { sendEvent } from '@/utils/events';
 

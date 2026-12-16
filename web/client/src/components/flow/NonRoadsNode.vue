@@ -6,6 +6,7 @@ import ZoneNodeHandles from './ZoneNodeHandles.vue';
 import ZoneHeader from './zone/ZoneHeader.vue';
 import { computed, ref, inject, type Ref, watch } from 'vue';
 import type { NodeFeatures } from 'shared';
+import { getCityPortalExitHandles, isCityPortalZone } from 'shared';
 import { useRoomStore } from '@/stores/useRoomStore';
 import { usePlotRouteStore } from '@/stores/usePlotRouteStore';
 import type { CustomHandle } from 'shared';
@@ -123,8 +124,16 @@ async function handleDelete() {
   showDeleteOverlay.value = false;
 }
 
+// City portal zones are round, with a handle per open exit (the in-game
+// signposts) instead of the four fixed diamond handles.
+const isCityPortal = computed(() => isCityPortalZone(props.id));
+const outlineShapeClass = computed(() => (isCityPortal.value ? 'circle-shape' : 'diamond-shape'));
+
 const handles = computed<CustomHandle[]>(() => {
-  const h: CustomHandle[] = [
+  const h: CustomHandle[] = isCityPortal.value ? [
+    { id: 'center', left: '50%', top: '50%', position: Position.Right },
+    ...getCityPortalExitHandles(props.id),
+  ] : [
     { id: 'center', left: '50%', top: '50%', position: Position.Right },
     // Fixed handles at the midpoints of each of the diamond's four edges
     // (i.e. the four "corners" of the bounding square). These are static —
@@ -200,14 +209,14 @@ const handles = computed<CustomHandle[]>(() => {
         <PingButton @ping="handlePing" />
       </div>
 
-      <!-- Smaller Diamond Shape Background -->
+      <!-- Smaller Diamond (or, for city portal zones, circle) Shape Background -->
       <div 
-        class="absolute inset-0 diamond-shape transition-colors duration-300 pointer-events-none"
-        :class="[hasReds ? 'bg-red-500' : (props.data.isChainSource ? 'bg-green-500' : (props.data.zoneName === 'Brecilien' ? 'bg-purple-500 border-purple-200' : getBorderBgClass(props.data.type))), Z_INDEX.NODE_BASE]"
+        class="absolute inset-0 transition-colors duration-300 pointer-events-none"
+        :class="[outlineShapeClass, hasReds ? 'bg-red-500' : (props.data.isChainSource ? 'bg-green-500' : (props.data.zoneName === 'Brecilien' ? 'bg-purple-500 border-purple-200' : getBorderBgClass(props.data.type))), Z_INDEX.NODE_BASE]"
       ></div>
       <div 
-        class="absolute inset-[4px] diamond-shape transition-colors duration-300 pointer-events-none"
-        :class="[hasReds ? 'bg-red-950' : 'bg-gray-800', Z_INDEX.NODE_BORDER]"
+        class="absolute inset-[4px] transition-colors duration-300 pointer-events-none"
+        :class="[outlineShapeClass, hasReds ? 'bg-red-950' : 'bg-gray-800', Z_INDEX.NODE_BORDER]"
       ></div>
 
       <!-- Central Content Block -->

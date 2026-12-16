@@ -94,6 +94,18 @@ describe('POST /api/rooms/:id/connections', () => {
     expect(res.json<{ error: string }>().error).toMatch(/zone catalogue/i);
   });
 
+  it('rejects a closed exit on a city portal zone', async () => {
+    mockDb.query.mockResolvedValueOnce({ rows: [{ id: roomId }] }); // room check
+    const res = await app.inject({
+      method: 'POST',
+      url: `/api/rooms/${roomId}/connections`,
+      headers: { authorization: `Bearer ${token}` },
+      payload: { fromZoneId: VALID_ZONE_A, toZoneId: 'martlock-portal', toHandleId: 's', secondsRemaining: 1800, slots: 7 },
+    });
+    expect(res.statusCode).toBe(400);
+    expect(res.json().error).toBe('That exit is closed on this portal zone');
+  });
+
   it('rejects secondsRemaining = 0', async () => {
     mockDb.query.mockResolvedValueOnce({ rows: [{ id: roomId }] }); // room check
     mockDb.query.mockResolvedValueOnce({ rows: [{ chain_id: 'test-chain-id' }] }); // fromZoneId chain lookup
@@ -794,6 +806,22 @@ describe('PATCH /api/rooms/:id/connections/:connId', () => {
     });
 
     expect(res.statusCode).toBe(404);
+  });
+
+  it('rejects moving a road onto a closed exit of a city portal zone', async () => {
+    mockDb.query.mockResolvedValueOnce({ rows: [{ id: roomId }] }); // room existence check
+    mockDb.query.mockResolvedValueOnce({ rows: [{ id: 'conn-1', from_zone_id: 'fort-sterling-portal', to_zone_id: VALID_ZONE_B }] });
+
+    const res = await app.inject({
+      method: 'PATCH',
+      url: `/api/rooms/${roomId}/connections/conn-1`,
+      headers: { authorization: `Bearer ${token}` },
+      payload: { fromHandleId: 'n' }, // Fort Sterling Portal's north exit is closed
+    });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.json().error).toBe('That exit is closed on this portal zone');
+    expect(mockDb.query).not.toHaveBeenCalledWith(expect.stringContaining('UPDATE connections'), expect.anything());
   });
 
   it('updates a connection', async () => {

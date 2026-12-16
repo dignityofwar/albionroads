@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { Position, useVueFlow, Handle, rendererPointToPoint } from '@vue-flow/core';
+import { Position, useVueFlow, rendererPointToPoint } from '@vue-flow/core';
 import type { NodeProps } from '@vue-flow/core';
-import { ZoneType, NodeFeatures, CustomHandle, getDefaultHandles, getHandleFacing, rotationStepsToDegrees } from 'shared';
+import { ZoneType, NodeFeatures, CustomHandle, getDefaultHandles, rotationStepsToDegrees } from 'shared';
 import { getBorderBgClass } from '@/utils/zoneStyles';
-import { connectionStyle } from '@/utils/connectionStyle';
 import { TooltipProvider, TooltipRoot, TooltipTrigger, TooltipContent, TooltipPortal } from 'reka-ui';
 import ZoneHeader from './zone/ZoneHeader.vue';
 import ZoneCoresAndReds from './zone/ZoneCoresAndReds.vue';
@@ -47,7 +46,7 @@ const props = defineProps<NodeProps<{
 const store = useRoomStore();
 const memoryStore = useRoomMemoryStore();
 const plotRouteStore = usePlotRouteStore();
-const { connections, homeZoneId, isConnecting, nodePositions, connectingSourceNodeId } = storeToRefs(store);
+const { connections, isConnecting, nodePositions } = storeToRefs(store);
 const memoryEntry = computed(() => memoryStore.getEntry(props.id));
 const featuresRequireUpdate = computed(() => {
   const entry = memoryEntry.value;
@@ -260,13 +259,6 @@ const handles = computed(() => {
   return isSource ? h.filter(x => x.id !== 'center') : h;
 });
 
-function getHandlePosition(left: string, top: string) {
-  const facing = getHandleFacing(left, top);
-  if (facing === 'n') return Position.Top;
-  if (facing === 's') return Position.Bottom;
-  if (facing === 'w') return Position.Left;
-  return Position.Right;
-}
 
 
 const { onMoveStart, onMoveEnd, onNodeDragStart, onConnectStart, onConnectEnd, updateNode } = useVueFlow();
@@ -477,7 +469,6 @@ const MAX_TIMES = {
 };
 
 const showToast = inject<(msg: string, type?: 'info' | 'error', duration?: number) => void>('showToast');
-const showPingToast = inject<(zoneName: string, nodeId?: string) => void>('showPingToast');
 
 const isPinged = ref(false);
 const pingKey = ref(0);

@@ -3,7 +3,7 @@ import { NodeFeatures } from 'shared';
 import ZoneCores from './ZoneCores.vue';
 import { ref } from 'vue';
 
-const props = defineProps<{
+defineProps<{
   features?: NodeFeatures;
   activeEditingCore: 'powercoreGreen' | 'powercoreBlue' | 'powercorePurple' | 'powercoreYellow' | null;
   now: number;

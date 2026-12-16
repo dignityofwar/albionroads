@@ -147,7 +147,7 @@ async function copyToClipboard() {
   try {
     await navigator.clipboard.writeText(outputCode.value);
     alert('Copied to clipboard!');
-  } catch (err) {
+  } catch {
     alert('Failed to copy');
   }
 }

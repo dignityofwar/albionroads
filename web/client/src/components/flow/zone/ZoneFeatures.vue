@@ -7,7 +7,7 @@ const props = defineProps<{
   hasReds: boolean;
 }>();
 
-const emit = defineEmits<{
+defineEmits<{
   (e: 'edit'): void;
 }>();
 

@@ -56,11 +56,8 @@ describe('zones adapter', () => {
   it('sets isRoadsHome to false for roads zones with X-X name (two-part names) that are not hideouts', () => {
     // Roads zones with exactly 2 hyphen-separated parts
     const twoPartPattern = /^[^-\s]+-[^-\s]+$/;
-    const travelRoadsZones = ZONES.filter(
-      (z) => z.type === 'roads' && twoPartPattern.test(z.name) && !ZONE_BY_ID.get(z.id)?.isRoadsHome,
-    );
-    // Wait, the logic above is a bit circular since we are testing isRoadsHome.
-    // Let's use the source data.
+    // Filter the source data rather than ZONES, which would be circular since
+    // isRoadsHome is what's under test.
     const travelRoadsMaps = maps.filter(
         (m) => m.mapType === 'roads' && twoPartPattern.test(m.mapName) && !m.isRoadsHideout
     );

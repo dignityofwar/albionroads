@@ -43,7 +43,6 @@ onMounted(() => {
     contentVisible.value = false;
   }
 });
-const isExpanded = computed(() => props.alwaysExpanded || userExpanded.value);
 
 watch(() => props.alwaysExpanded, (newVal) => {
   if (newVal) {
