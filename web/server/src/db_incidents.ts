@@ -98,7 +98,6 @@ export function resetDbIncidents(): void {
 
 // ─── Pool instrumentation ────────────────────────────────────────────────────
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 type AnyFn = (...args: any[]) => any;
 
 interface InstrumentableClient {

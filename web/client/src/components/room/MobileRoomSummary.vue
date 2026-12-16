@@ -10,7 +10,7 @@ type CrystalZone  = { zoneId: string; zoneName: string };
 type DungeonZone  = { zoneId: string; zoneName: string; type: 'static' | 'group'; count?: number };
 type ChestZone    = { zoneId: string; zoneName: string; type: 'green' | 'blue' | 'yellow' | 'chest'; count?: number };
 
-const props = defineProps<{
+defineProps<{
   show: boolean;
   activeResources: {
     fibre:   ResourceZone[];

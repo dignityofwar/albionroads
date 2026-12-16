@@ -9,7 +9,7 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "test": "vitest run",
-    "lint": "eslint src test --ext .ts",
+    "lint": "eslint src test",
     "seed": "tsx fixtures/seed.ts",
     "migrate": "node-pg-migrate"
   },

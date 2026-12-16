@@ -14,7 +14,7 @@ declare const __APP_COMMIT_SHA__: string;
 const appVersion = __APP_VERSION__;
 const appCommitSha = __APP_COMMIT_SHA__;
 
-const props = defineProps<{
+defineProps<{
   tray?: boolean;
   fullWidth?: boolean;
 }>();

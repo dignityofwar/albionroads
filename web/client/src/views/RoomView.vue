@@ -33,7 +33,7 @@ import { Controls } from '@vue-flow/controls';
 import { formatExpiresIn } from '@/utils/formatters';
 import { addConnection, deleteConnection, deleteConnections, updateConnection } from '@/utils/roomOperations';
 import { connectionStyle } from '@/utils/connectionStyle';
-import { ZONE_BY_ID, type Connection, type NodePosition, type NodeFeatures, type ZoneType, wouldCreateLongerLoop, getDefaultHandles, getHandleFacing } from 'shared';
+import { ZONE_BY_ID, type Connection, type NodePosition, type NodeFeatures, type ZoneType, wouldCreateLongerLoop, getDefaultHandles, getHandleFacing, getCityPortalExitHandles } from 'shared';
 // v1.2 splash retired with v1.3 (kept for reference / future announcements)
 // import V1dot2SplashModal from "@/components/version-announcements/V1dot2SplashModal.vue";
 import DonationPromptModal from '@/components/DonationPromptModal.vue';
@@ -251,7 +251,6 @@ provide('openPopoverId', openPopoverId);
 
 const flowNodes = ref<any[]>([]);
 const flowEdges = ref<any[]>([]);
-const isSkippingAutoLayout = ref(false);
 let wasConnected = false;
 let draggingFromNodeId: string | null = null;
 let draggingFromHandleId: string | null = null;
@@ -284,7 +283,7 @@ function computeHandles(sourceNode: any, targetNode: any, conn?: Connection) {
   const findFacing = (node: any, handleId: string) => {
     const customHandles = node.data.customHandles || [];
     const defaultHandles = getDefaultHandles(node.data.type, node.data.mapShape);
-    const allHandles = [...customHandles, ...defaultHandles];
+    const allHandles = [...customHandles, ...defaultHandles, ...getCityPortalExitHandles(node.id)];
     const handle = allHandles.find((h: any) => h.id === handleId);
     if (handle?.position) return handle.position;
     if (handle) return getHandleFacing(handle.left, handle.top);
@@ -323,7 +322,7 @@ watch(nodePositions, (newPositions) => {
   initialRedsHandled.value = true;
 }, { deep: true });
 
-watch([homeZoneId, nodePositions, connections, () => store.canEdit], (newVal, oldVal) => {
+watch([homeZoneId, nodePositions, connections, () => store.canEdit], () => {
     if (!homeZoneId.value) return;
 
     const existingNodeIds = new Set<string>();
@@ -368,7 +367,6 @@ watch([homeZoneId, nodePositions, connections, () => store.canEdit], (newVal, ol
     // 2. Map to VueFlow nodes
     const newNodes = positions.map((pos: NodePosition) => {
       const zone = ZONE_BY_ID.get(pos.zoneId);
-      const isDraggable = positions.length > 1;
       const isRoads = zone?.type === 'roads' || zone?.type === 'roadsHideout';
 
       return {
@@ -526,7 +524,7 @@ watch([homeZoneId, nodePositions, connections, () => store.canEdit], (newVal, ol
 
         const getHandlePos = (node: any, handleId: string) => {
           const customHandles = node.data.customHandles || [];
-          const allHandles = [...customHandles, ...getDefaultHandles(node.data.type, node.data.mapShape)];
+          const allHandles = [...customHandles, ...getDefaultHandles(node.data.type, node.data.mapShape), ...getCityPortalExitHandles(node.id)];
           const handle = allHandles.find((h: any) => h.id === handleId) || (handleId === 'center' ? { id: 'center', left: '50%', top: '50%' } : null);
           if (!handle) return null;
           const leftPercent = parseFloat(handle.left) / 100;
@@ -839,12 +837,6 @@ const activeResources = computed(() => {
   return result;
 });
 
-const hasAnySummaryItems = computed(() => {
-  return activeCores.value.length > 0 || 
-         activeCrystals.value.length > 0 || 
-         activeDungeons.value.length > 0 || 
-         activeChests.value.length > 0;
-});
 
 function goToNode(nodeId: string) {
   const node = flowNodes.value.find(n => n.id === nodeId) as any;
@@ -1052,12 +1044,8 @@ async function handleConnect(params: any) {
 
       const isReplacingCenter = existingRoadsHandle === 'center' || newRoadsHandle === 'center';
       const isMovingOtherEnd = existingRoadsHandle === newRoadsHandle;
-      // Reassigning the roads-side portal while keeping the non-roads handle pinned
-      // is just a handle reassignment, not a new portal link.
-      const isReassigningRoadsHandle = existingNonRoadsHandle === newNonRoadsHandle;
 
       if (!isReplacingCenter && !isMovingOtherEnd) {
-        const isLoop = wouldCreateLongerLoop(store.connections, params.source, params.target);
         reportForm.value?.setConnection(
           params.source,
           params.sourceHandle,
@@ -1087,7 +1075,6 @@ async function handleConnect(params: any) {
       const isMovingOtherEnd = existingSourceHandle === params.sourceHandle;
 
       if (!isReplacingCenter && !isMovingOtherEnd) {
-        const isLoop = wouldCreateLongerLoop(store.connections, params.source, params.target);
         reportForm.value?.setConnection(
           params.source,
           params.sourceHandle,

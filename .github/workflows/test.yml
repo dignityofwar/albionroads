@@ -43,6 +43,9 @@ jobs:
       - name: Build shared
         run: pnpm --filter shared build
 
+      - name: Lint
+        run: pnpm lint
+
       - name: Test shared
         run: pnpm --filter shared test
 

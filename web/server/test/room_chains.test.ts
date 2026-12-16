@@ -157,7 +157,7 @@ describe('POST /api/rooms/:id/chains', () => {
     mockDb.query.mockResolvedValueOnce({ rows: [], rowCount: 0 });
     // 4. (after transaction) re-fetch node positions for broadcast — the new
     //    source zone row carries the new chain's id.
-    mockDb.query.mockImplementationOnce(async (sql: string) => {
+    mockDb.query.mockImplementationOnce(async () => {
       // Echo back the chain_id that the route just stored — vitest captures the
       // INSERT params on the tx client; for simplicity we just hard-code that
       // the broadcast SELECT returns whatever chain id the broadcast emitted.

@@ -1,4 +1,4 @@
-import { expect, test, vi, beforeEach } from 'vitest';
+import { expect, test, beforeEach } from 'vitest';
 import { setupTestApp } from './testApp.js';
 import { recordDbIncident, resetDbIncidents } from '../src/db_incidents.js';
 
