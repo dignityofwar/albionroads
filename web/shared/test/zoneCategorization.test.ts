@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { CAERLEON_RC_MAPS, getZoneCategory, ZONES } from '../src/zones.js';
+import { CAERLEON_RC_MAPS, CITY_PORTAL_PAIRS, getZoneCategory, isCityPortalPair, ZONE_BY_ID, ZONES } from '../src/zones.js';
 
 describe('zone categorization', () => {
   describe('Royal Continent (RC)', () => {
@@ -247,5 +247,25 @@ describe('zone categorization', () => {
       expect(getZoneCategory('Deepwood Dell', 'outlands')).toBe('Fort Sterling Portal');
       expect(getZoneCategory('Meltwater Delta', 'outlands')).toBe('Fort Sterling Portal');
     });
+  });
+});
+
+describe('city portals', () => {
+  it('has an Outlands portal zone for every royal city, tagged with its city', () => {
+    for (const [cityId, portalId] of CITY_PORTAL_PAIRS) {
+      const city = ZONE_BY_ID.get(cityId);
+      const portal = ZONE_BY_ID.get(portalId);
+      expect(city?.type).toBe('royalBlue');
+      expect(portal?.type).toBe('outlands');
+      expect(portal?.name).toBe(`${city?.name} Portal`);
+      expect(portal?.category).toBe(`${city?.name} Portal`);
+    }
+  });
+
+  it('pairs a city only with its own portal, in either direction', () => {
+    expect(isCityPortalPair('bridgewatch', 'bridgewatch-portal')).toBe(true);
+    expect(isCityPortalPair('bridgewatch-portal', 'bridgewatch')).toBe(true);
+    expect(isCityPortalPair('bridgewatch', 'martlock-portal')).toBe(false);
+    expect(isCityPortalPair('bridgewatch', 'sandrift-dunes')).toBe(false);
   });
 });

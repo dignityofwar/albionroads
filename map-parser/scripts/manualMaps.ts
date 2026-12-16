@@ -48,6 +48,44 @@ export const MANUAL_MAPS: GameMap[] = [
     tier: 1,
     knownFeatures: [],
   },
+  // Each capital's portal leads to its own Outlands portal zone. Like the cities,
+  // the feed doesn't carry them. The " Portal" suffix gives them their
+  // "<City> Portal" category, and shared/zones.ts lets each one link to its city.
+  {
+    mapID: 'bridgewatch-portal',
+    mapName: 'Bridgewatch Portal',
+    mapType: 'outlands',
+    tier: 1,
+    knownFeatures: [],
+  },
+  {
+    mapID: 'fort-sterling-portal',
+    mapName: 'Fort Sterling Portal',
+    mapType: 'outlands',
+    tier: 1,
+    knownFeatures: [],
+  },
+  {
+    mapID: 'lymhurst-portal',
+    mapName: 'Lymhurst Portal',
+    mapType: 'outlands',
+    tier: 1,
+    knownFeatures: [],
+  },
+  {
+    mapID: 'martlock-portal',
+    mapName: 'Martlock Portal',
+    mapType: 'outlands',
+    tier: 1,
+    knownFeatures: [],
+  },
+  {
+    mapID: 'thetford-portal',
+    mapName: 'Thetford Portal',
+    mapType: 'outlands',
+    tier: 1,
+    knownFeatures: [],
+  },
 ];
 
 // Hand-curated fields patched onto upstream entries after they are built. The

@@ -7,7 +7,7 @@ import TagTier from './common/TagTier.vue';
 import { useRoomStore } from '@/stores/useRoomStore';
 import { addConnection } from '@/utils/roomOperations';
 import { connectionStyle } from '@/utils/connectionStyle';
-import { ZONE_BY_ID, ZONES, getHandleFacing } from 'shared';
+import { ZONE_BY_ID, ZONES, getHandleFacing, isCityPortalPair } from 'shared';
 import { Z_INDEX } from '@/constants/Layers';
 import TagExtras from "@/components/common/TagExtras.vue";
 import ChainIdPill from "@/components/common/ChainIdPill.vue";
@@ -67,7 +67,8 @@ function isNonRoadsZoneId(zoneId: string): boolean {
 }
 
 // Returns zone IDs that cannot connect to the given zone due to type incompatibility:
-// Royal Continent (royalBlue/Yellow/Red) cannot connect to Outlands/other, and vice versa.
+// Royal Continent (royalBlue/Yellow/Red) cannot connect to Outlands/other, and vice versa,
+// except a royal city and its own Outlands portal zone.
 const incompatibleZoneIds = computed<string[]>(() => {
   if (!fromZoneId.value) return [];
   const zone = ZONE_BY_ID.get(fromZoneId.value);
@@ -77,6 +78,7 @@ const incompatibleZoneIds = computed<string[]>(() => {
   if (!isRoyal && !isOutlandsOrOther) return [];
   return ZONES
     .filter((z) => {
+      if (isCityPortalPair(zone.id, z.id)) return false;
       if (isRoyal) return z.type === 'outlands' || z.type === 'other';
       // isOutlandsOrOther
       return z.type === 'royalBlue' || z.type === 'royalYellow' || z.type === 'royalRed';

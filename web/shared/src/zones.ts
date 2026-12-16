@@ -31,6 +31,26 @@ export const CAERLEON_RC_MAPS = new Set([
   'Wyre Forest', 'Deadvein Gully', 'Roastcorpse Steppe', 'Mardale', 'Birken Fell', 'Murkweald'
 ]);
 
+// Each royal capital's portal leads to its own Outlands portal zone. These pairs
+// are the one exception to the Royal Continent <-> Outlands block, so a route
+// can run city -> city portal -> Outlands.
+export const CITY_PORTAL_PAIRS: ReadonlyMap<string, string> = new Map([
+  ['bridgewatch', 'bridgewatch-portal'],
+  ['fort-sterling', 'fort-sterling-portal'],
+  ['lymhurst', 'lymhurst-portal'],
+  ['martlock', 'martlock-portal'],
+  ['thetford', 'thetford-portal'],
+]);
+
+const PORTAL_TO_CITY: ReadonlyMap<string, string> = new Map(
+  [...CITY_PORTAL_PAIRS].map(([city, portal]) => [portal, city]),
+);
+
+/** True when the two zones are a royal city and its own Outlands portal zone. */
+export function isCityPortalPair(a: string, b: string): boolean {
+  return CITY_PORTAL_PAIRS.get(a) === b || PORTAL_TO_CITY.get(a) === b;
+}
+
 export function getZoneCategory(name: string, type: string): string | undefined {
   if (type.startsWith('royal')) {
     if (CAERLEON_RC_MAPS.has(name)) return 'Caerleon RC';

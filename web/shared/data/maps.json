@@ -222,6 +222,13 @@
     "knownFeatures": []
   },
   {
+    "mapID": "bridgewatch-portal",
+    "mapName": "Bridgewatch Portal",
+    "mapType": "outlands",
+    "tier": 1,
+    "knownFeatures": []
+  },
+  {
     "mapID": "broken-fell",
     "mapName": "Broken Fell",
     "mapType": "royalRed",
@@ -2070,6 +2077,13 @@
     "knownFeatures": []
   },
   {
+    "mapID": "fort-sterling-portal",
+    "mapName": "Fort Sterling Portal",
+    "mapType": "outlands",
+    "tier": 1,
+    "knownFeatures": []
+  },
+  {
     "mapID": "foues-aeaosum",
     "mapName": "Foues-Aeaosum",
     "mapType": "roads",
@@ -3499,6 +3513,13 @@
     "knownFeatures": []
   },
   {
+    "mapID": "lymhurst-portal",
+    "mapName": "Lymhurst Portal",
+    "mapType": "outlands",
+    "tier": 1,
+    "knownFeatures": []
+  },
+  {
     "mapID": "malag-crevasse",
     "mapName": "Malag Crevasse",
     "mapType": "royalRed",
@@ -3516,6 +3537,13 @@
     "mapID": "martlock",
     "mapName": "Martlock",
     "mapType": "royalBlue",
+    "tier": 1,
+    "knownFeatures": []
+  },
+  {
+    "mapID": "martlock-portal",
+    "mapName": "Martlock Portal",
+    "mapType": "outlands",
     "tier": 1,
     "knownFeatures": []
   },
@@ -7267,6 +7295,13 @@
     "mapID": "thetford",
     "mapName": "Thetford",
     "mapType": "royalBlue",
+    "tier": 1,
+    "knownFeatures": []
+  },
+  {
+    "mapID": "thetford-portal",
+    "mapName": "Thetford Portal",
+    "mapType": "outlands",
     "tier": 1,
     "knownFeatures": []
   },
