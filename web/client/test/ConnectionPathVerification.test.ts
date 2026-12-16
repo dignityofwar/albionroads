@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
 import { getConnectionPath } from '../src/utils/connectionPath'
-import { Position } from '@vue-flow/core'
 
 describe('getConnectionPath', () => {
   it('should return a straight line when targetHandleId is center', () => {

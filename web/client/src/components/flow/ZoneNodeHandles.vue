@@ -69,7 +69,7 @@ const isHandleVisible = (handleId: string): boolean => {
 /**
  * Opacity for a handle when this node is outside the source chain or greyed by chain in plot-route mode.
  */
-const handleOpacity = (handleId: string): number | undefined => {
+const handleOpacity = (_handleId: string): number | undefined => {
   if (isGreyedByChain.value) return 0.3;
   if (!isOutsideSourceChain.value) return undefined;
   // center-overlay and connected handles are dimmed, not hidden
@@ -130,10 +130,6 @@ function getHandlePosition(left: string, top: string): Position {
   if (facing === 's') return Position.Bottom;
   if (facing === 'w') return Position.Left;
   return Position.Right;
-}
-
-function centerOverlayClasses(): string[] {
-  return ['center-handle-snap'];
 }
 </script>
 

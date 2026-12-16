@@ -1,19 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createHmac } from 'node:crypto';
 import { setupTestApp } from './testApp.js';
 import type { FastifyInstance } from 'fastify';
-
-/** Build a HS256 JWT whose `exp` is set in the past so it is already expired. */
-function makeExpiredToken(secret: string, roomId: string): string {
-  const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
-  const nowSec = Math.floor(Date.now() / 1000);
-  const payload = Buffer.from(
-    JSON.stringify({ roomId, iat: nowSec - 7200, exp: nowSec - 3600 }),
-  ).toString('base64url');
-  const signingInput = `${header}.${payload}`;
-  const signature = createHmac('sha256', secret).update(signingInput).digest('base64url');
-  return `${signingInput}.${signature}`;
-}
 
 const VALID_ZONE_A = 'adrens-hill';
 const VALID_ZONE_B = 'anklesnag-mire';
