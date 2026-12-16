@@ -25,6 +25,37 @@ let vanityUrlFromTitle = false;
 const createFormKey = ref(0);
 const creating = ref(false);
 const createError = ref('');
+// Set when the API can't be reached (offline, down, or CORS-blocked). A blocked
+// or failed fetch throws rather than returning a response, which used to leave
+// the form silently doing nothing.
+const apiUnreachable = ref(false);
+const checkingApi = ref(false);
+
+const API_UNREACHABLE_MESSAGE = "Can't reach the Albion Roads server. Your room was not created. Please try again in a moment.";
+
+async function checkApi() {
+  checkingApi.value = true;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/health`, { signal: controller.signal });
+    apiUnreachable.value = !res.ok;
+  } catch {
+    apiUnreachable.value = true;
+  } finally {
+    clearTimeout(timer);
+    checkingApi.value = false;
+  }
+}
+
+async function readError(res: Response, fallback: string): Promise<string> {
+  try {
+    const body = await res.json() as { error?: string; message?: string };
+    return body.error ?? body.message ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 async function checkSlugAvailability(s: string) {
   if (!s) { vanityUrlStatus.value = 'idle'; return; }
@@ -63,6 +94,7 @@ watch(createVanityUrl, (val) => {
 
 onMounted(() => {
   store.disconnect();
+  checkApi();
   const prefilledSlug = typeof route.query.slug === 'string' ? route.query.slug : '';
   if (prefilledSlug) {
     createVanityUrl.value = prefilledSlug;
@@ -93,9 +125,9 @@ async function createRoom() {
         vanityUrl: createVanityUrl.value,
       }),
     });
+    apiUnreachable.value = false;
     if (!res.ok) {
-      const body = await res.json() as { error?: string };
-      createError.value = body.error ?? 'Failed to create room';
+      createError.value = await readError(res, `Failed to create room (error ${res.status}). Please try again.`);
       return;
     }
     const { id } = await res.json() as { id: string };
@@ -106,6 +138,10 @@ async function createRoom() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ password: createPassword.value }),
     });
+    if (!authRes.ok) {
+      createError.value = await readError(authRes, `Your room was created, but signing in to it failed (error ${authRes.status}). Open /rooms/${id} and enter the password.`);
+      return;
+    }
     const { token } = await authRes.json() as { token: string };
 
     localStorage.setItem(`token:${id}`, token);
@@ -113,6 +149,9 @@ async function createRoom() {
 
     track('create_room');
     await router.push(`/rooms/${id}`);
+  } catch {
+    apiUnreachable.value = true;
+    createError.value = API_UNREACHABLE_MESSAGE;
   } finally {
     creating.value = false;
   }
@@ -130,6 +169,21 @@ async function createRoom() {
           @click="router.push('/')"
         >
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+        </button>
+      </div>
+      <div
+        v-if="apiUnreachable"
+        role="alert"
+        data-testid="api-unreachable"
+        class="mb-4 flex items-start justify-between gap-3 rounded-lg border border-red-500 bg-red-950/60 px-3 py-2 text-sm text-red-200"
+      >
+        <span>Can't reach the Albion Roads server right now, so a new room can't be created yet.</span>
+        <button
+          class="shrink-0 rounded bg-red-800 px-2 py-1 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-50"
+          :disabled="checkingApi"
+          @click="checkApi"
+        >
+          {{ checkingApi ? 'Checking…' : 'Retry' }}
         </button>
       </div>
       <div class="flex flex-col gap-4">
@@ -199,7 +253,7 @@ async function createRoom() {
             <span class="text-xs bg-blue-900 border border-blue-500 rounded px-2 py-1 mr-1 text-white outline-none">New</span> You are able to choose <strong>any</strong> zone as the home!
           </div>
         </div>
-        <p v-if="createError" class="text-red-400 text-sm">{{ createError }}</p>
+        <p v-if="createError" role="alert" data-testid="create-error" class="text-red-400 text-sm">{{ createError }}</p>
         <button
           :disabled="!createPassword || !createAdminPassword || !createHomeZoneId || !createServer || creating"
           class="px-4 py-2 text-white rounded bg-indigo-600 hover:bg-indigo-500 font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
