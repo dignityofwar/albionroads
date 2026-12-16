@@ -143,7 +143,7 @@ defineExpose({
 
 function getItemTitle(id: string): string | undefined {
   if (wrongChainIdsSet.value.has(id)) return 'This zone belongs to a different chain. You cannot link two chains together. Open the Chain Manager for an explainer.';
-  if (incompatibleIdsSet.value.has(id)) return 'This zone\'s type is incompatible with the from zone. e.g. Royal Cont <-> Outlands.';
+  if (incompatibleIdsSet.value.has(id)) return 'This zone can\'t link directly to the from zone, e.g. Royal Cont <-> Outlands, or Roads <-> a city or city portal.';
   return undefined;
 }
 

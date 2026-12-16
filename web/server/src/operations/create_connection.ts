@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { ZONE_BY_ID, getDefaultHandles, inferRotationFromHandles, isAllowedHandleForZone } from 'shared';
+import { ZONE_BY_ID, getDefaultHandles, inferRotationFromHandles, isAllowedHandleForZone, isCityPortalToPortal } from 'shared';
 import type { ClientMessage, Connection } from 'shared';
 import { broadcast } from '../broadcast.js';
 import { getInitialFeatures } from '../utils/nodeFeatures.js';
@@ -32,6 +32,11 @@ export const handleCreateConnection: OperationHandler<Extract<ClientMessage, { t
 
   if (!ZONE_BY_ID.has(toZoneId)) {
     ctx.send({ type: 'error', message: 'toZoneId not found in zone catalogue' });
+    return;
+  }
+
+  if (isCityPortalToPortal(fromZoneId, toZoneId)) {
+    ctx.send({ type: 'error', message: 'City portal zones cannot connect to each other' });
     return;
   }
 

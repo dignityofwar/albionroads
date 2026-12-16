@@ -94,6 +94,18 @@ describe('POST /api/rooms/:id/connections', () => {
     expect(res.json<{ error: string }>().error).toMatch(/zone catalogue/i);
   });
 
+  it('rejects a road between two city portal zones', async () => {
+    mockDb.query.mockResolvedValueOnce({ rows: [{ id: roomId }] }); // room check
+    const res = await app.inject({
+      method: 'POST',
+      url: `/api/rooms/${roomId}/connections`,
+      headers: { authorization: `Bearer ${token}` },
+      payload: { fromZoneId: 'bridgewatch-portal', toZoneId: 'thetford-portal', secondsRemaining: 1800, slots: 7, permanent: true },
+    });
+    expect(res.statusCode).toBe(400);
+    expect(res.json().error).toBe('City portal zones cannot connect to each other');
+  });
+
   it('rejects a closed exit on a city portal zone', async () => {
     mockDb.query.mockResolvedValueOnce({ rows: [{ id: roomId }] }); // room check
     const res = await app.inject({

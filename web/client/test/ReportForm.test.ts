@@ -314,5 +314,70 @@ describe('ReportForm', () => {
       expect(ids).toContain('martlock');
       wrapper.unmount();
     });
+
+    it('blocks a city portal zone from linking to another city portal zone', async () => {
+      const wrapper = await mountForm();
+      (wrapper.vm as any).fromZoneId = 'thetford-portal';
+      await nextTick();
+      const ids = incompatibleIds(wrapper);
+      expect(ids).toContain('bridgewatch-portal');
+      expect(ids).toContain('lymhurst-portal');
+      wrapper.unmount();
+    });
+  });
+
+  describe('roads and cities', () => {
+    function incompatibleIds(wrapper: VueWrapper<any>): string[] {
+      return wrapper.findComponent({ name: 'ZoneCombobox' }).props('incompatibleIds') ?? [];
+    }
+
+    it('blocks a road from linking to a city or a city portal, but not to the Outlands', async () => {
+      const wrapper = await mountForm();
+      (wrapper.vm as any).fromZoneId = 'cases-ugumlos';
+      await nextTick();
+      const ids = incompatibleIds(wrapper);
+      expect(ids).toContain('bridgewatch');
+      expect(ids).toContain('bridgewatch-portal');
+      expect(ids).not.toContain('sandrift-dunes');
+      expect(ids).not.toContain('bellever-tor');
+      wrapper.unmount();
+    });
+
+    it('blocks a city and a city portal from linking to a road', async () => {
+      for (const from of ['thetford', 'thetford-portal']) {
+        const wrapper = await mountForm();
+        (wrapper.vm as any).fromZoneId = from;
+        await nextTick();
+        expect(incompatibleIds(wrapper)).toContain('cases-ugumlos');
+        wrapper.unmount();
+      }
+    });
+  });
+
+  describe('valid routes into a city, one hop at a time through the form', () => {
+    function incompatibleIds(wrapper: VueWrapper<any>): string[] {
+      return wrapper.findComponent({ name: 'ZoneCombobox' }).props('incompatibleIds') ?? [];
+    }
+    async function canLink(from: string, to: string): Promise<boolean> {
+      const wrapper = await mountForm();
+      (wrapper.vm as any).fromZoneId = from;
+      await nextTick();
+      const ok = !incompatibleIds(wrapper).includes(to);
+      wrapper.unmount();
+      return ok;
+    }
+
+    it('Royal Continent: road -> city is blocked, but road -> royal zone -> city works', async () => {
+      expect(await canLink('cases-ugumlos', 'bridgewatch')).toBe(false);
+      expect(await canLink('cases-ugumlos', 'bellever-tor')).toBe(true);
+      expect(await canLink('bellever-tor', 'bridgewatch')).toBe(true);
+    });
+
+    it('Outlands: road -> city portal is blocked, but road -> Outlands zone -> city portal works', async () => {
+      expect(await canLink('cases-ugumlos', 'bridgewatch-portal')).toBe(false);
+      expect(await canLink('cases-ugumlos', 'sandrift-dunes')).toBe(true);
+      expect(await canLink('sandrift-dunes', 'bridgewatch-portal')).toBe(true);
+      expect(await canLink('bridgewatch-portal', 'bridgewatch')).toBe(true);
+    });
   });
 });

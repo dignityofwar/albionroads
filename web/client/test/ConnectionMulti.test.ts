@@ -475,4 +475,27 @@ describe('RoomView - Multiple Connections', () => {
     expect(vm.showConfirmationModal).toBe(false);
     expect(vm.toast).not.toBe("A non-roads zone cannot have multiple portal entrances to a roads zone.");
   });
+
+  it('refuses a drag-to-connect between a road and a royal city or city portal', async () => {
+    const wrapper = mount(RoomView, {
+      props: { id: 'test-room' },
+      global: {
+        plugins: [pinia],
+        stubs: {
+          ZoneNode: true, NonRoadsNode: true, ConnectionEdge: true, ConnectionLine: true,
+          ReportForm: true, DebugTray: true, MegaToast: true, TopToolbar: true,
+          TopLeftToolbar: true, TopRightToolbar: true, BottomRightPins: true,
+          MobileRoomSummary: true, Background: true, Controls: true,
+        },
+      },
+    });
+    const vm = wrapper.vm as any;
+
+    for (const target of ['bridgewatch', 'bridgewatch-portal']) {
+      vm.toast = '';
+      await vm.handleConnect({ source: 'xerites-oxoulum', sourceHandle: 'x-p1', target, targetHandle: 'center' });
+      expect(vm.toast).toContain('Roads can\'t link directly');
+      expect(vm.toastType).toBe('error');
+    }
+  });
 });
