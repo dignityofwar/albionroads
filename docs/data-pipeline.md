@@ -66,4 +66,4 @@ Name fixes belong in `NAME_CORRECTIONS` rather than in `maps.json`, since `mapID
 ## Type ownership (be careful)
 
 - **`GameMap` is owned by shared** (`web/shared/src/types.ts`); `map-parser/src/types.ts` re-exports it and keeps only the Zod `GameMapSchema` (typed `z.ZodType<GameMap>` so a field-type mismatch fails typecheck). When adding a `GameMap` field, add it to the shared interface **and** to `GameMapSchema` — Zod strips unknown keys, and both `syncMaps` and `migrateMaps` write `parsed.data`, so a field missing from the schema is silently dropped from `maps.json`.
-- map-parser has **no build/typecheck step** in its scripts (`tsx` elides types at runtime) — run `npx tsc --noEmit` in `map-parser/` after touching its types.
+- map-parser has **no build step** (`tsx` elides types at runtime), so its types are checked separately by `pnpm --filter map-parser typecheck`, which CI runs.

@@ -40,4 +40,4 @@ pnpm lint                          # eslint, all packages
 - Anything touching zone data should use real ids from the catalogue (`ZONE_BY_ID`) so server-side zone validation passes.
 - Analytics tests must compute "today" with `londonDateString()` (from `src/analytics.ts`), never `toISOString().slice(0, 10)` — the analytics buckets are Europe/London, and UTC dates diverge around midnight during BST.
 - The README's per-package test counts drift out of date quickly — trust `pnpm test` output, not the README.
-- map-parser has no typecheck in its test script; run `npx tsc --noEmit` in `map-parser/` when changing its types.
+- map-parser's types are checked by `pnpm --filter map-parser typecheck` (also run in CI), since `tsx` strips types without checking them.
