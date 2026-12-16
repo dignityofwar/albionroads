@@ -148,3 +148,6 @@ provisioning/volumes/*
 
 # Claude Code local settings (memories in .claude/memory ARE committed)
 .claude/settings.local.json
+# Playwright e2e output
+web/client/test-results/
+web/client/playwright-report/

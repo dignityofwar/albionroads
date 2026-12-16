@@ -108,3 +108,58 @@ jobs:
         run: pnpm --filter server test:integration
         env:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/albionroads_test
+
+  e2e:
+    name: Browser smoke test
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: albionroads_e2e_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.22.2
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # The server consumes shared's compiled output.
+      - name: Build shared
+        run: pnpm --filter shared build
+
+      - name: Install Chromium
+        run: pnpm --filter client exec playwright install --with-deps chromium
+
+      # Playwright starts the API server and the Vite dev server itself
+      # (web/client/playwright.config.ts); the server migrates the database on boot.
+      - name: Run smoke test
+        run: pnpm --filter client test:e2e
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/albionroads_e2e_test
+
+      - name: Upload Playwright trace
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: web/client/test-results/
+          retention-days: 7
