@@ -33,7 +33,7 @@ import { Controls } from '@vue-flow/controls';
 import { formatExpiresIn } from '@/utils/formatters';
 import { addConnection, deleteConnection, deleteConnections, updateConnection } from '@/utils/roomOperations';
 import { connectionStyle } from '@/utils/connectionStyle';
-import { ZONE_BY_ID, type Connection, type NodePosition, type NodeFeatures, type ZoneType, wouldCreateLongerLoop, getDefaultHandles, getHandleFacing, zoneLinkBlockedReason } from 'shared';
+import { ZONE_BY_ID, type Connection, type NodePosition, type NodeFeatures, type ZoneType, wouldCreateLongerLoop, getDefaultHandles, getHandleFacing, getCityPortalExitHandles, zoneLinkBlockedReason } from 'shared';
 // v1.2 splash retired with v1.3 (kept for reference / future announcements)
 // import V1dot2SplashModal from "@/components/version-announcements/V1dot2SplashModal.vue";
 import DonationPromptModal from '@/components/DonationPromptModal.vue';
@@ -284,7 +284,7 @@ function computeHandles(sourceNode: any, targetNode: any, conn?: Connection) {
   const findFacing = (node: any, handleId: string) => {
     const customHandles = node.data.customHandles || [];
     const defaultHandles = getDefaultHandles(node.data.type, node.data.mapShape);
-    const allHandles = [...customHandles, ...defaultHandles];
+    const allHandles = [...customHandles, ...defaultHandles, ...getCityPortalExitHandles(node.id)];
     const handle = allHandles.find((h: any) => h.id === handleId);
     if (handle?.position) return handle.position;
     if (handle) return getHandleFacing(handle.left, handle.top);
@@ -526,7 +526,7 @@ watch([homeZoneId, nodePositions, connections, () => store.canEdit], (newVal, ol
 
         const getHandlePos = (node: any, handleId: string) => {
           const customHandles = node.data.customHandles || [];
-          const allHandles = [...customHandles, ...getDefaultHandles(node.data.type, node.data.mapShape)];
+          const allHandles = [...customHandles, ...getDefaultHandles(node.data.type, node.data.mapShape), ...getCityPortalExitHandles(node.id)];
           const handle = allHandles.find((h: any) => h.id === handleId) || (handleId === 'center' ? { id: 'center', left: '50%', top: '50%' } : null);
           if (!handle) return null;
           const leftPercent = parseFloat(handle.left) / 100;

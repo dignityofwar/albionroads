@@ -87,6 +87,33 @@ describe('WebSocket create_connection', () => {
     socket.close();
   });
 
+  it('sends error when a road uses a closed exit on a city portal zone', async () => {
+    await app.listen({ port: 0 });
+    const { socket } = await connectWs(roomId);
+    await authenticateSocket(socket);
+
+    // Rejected before any DB lookup, so no query mocks are stacked.
+    const errorMsg = await new Promise<any>((resolve) => {
+      socket.on('message', (data) => {
+        const msg = JSON.parse(data.toString());
+        if (msg.type === 'error') resolve(msg);
+      });
+      socket.send(JSON.stringify({
+        type: 'create_connection',
+        fromZoneId: 'thetford-portal',
+        fromHandleId: 'w', // Thetford Portal's west exit is closed
+        toZoneId: ZONE_B,
+        secondsRemaining: 1800,
+        slots: 7,
+      }));
+    });
+
+    expect(errorMsg.message).toBe('That exit is closed on this portal zone');
+    expect(mockDb.query).not.toHaveBeenCalledWith(expect.stringContaining('INSERT INTO connections'), expect.anything());
+
+    socket.close();
+  });
+
   it('broadcasts connection_added when both zones are in the same chain', async () => {
     await app.listen({ port: 0 });
     const { socket } = await connectWs(roomId);
