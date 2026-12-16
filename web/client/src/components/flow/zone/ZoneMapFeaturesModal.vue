@@ -38,6 +38,12 @@ const DUNGEONS = [
   { type: 'dungeonGroup',  title: 'Group',  icon: '/images/dungeon-group.png' },
 ];
 
+// Boolean toggles — no count, and never written to room memory (transient state)
+const TOGGLES = [
+  { type: 'crystalCreaturePresent', title: 'Crystal Creature', icon: '/images/crystal.png' },
+  { type: 'brecilienPortalPresent', title: 'Brecilien Portal', icon: '/images/brecilien-portal.png' },
+] as const;
+
 // --- Draft input state ---
 // Tracks which inputs are currently focused so prop changes don't overwrite them
 const focusedInputs = ref<Set<string>>(new Set());
@@ -140,7 +146,7 @@ watch(() => props.isOpen, (open) => {
 <template>
   <Transition name="tray">
     <div v-if="isOpen" 
-      class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] rounded-xl shadow-2xl backdrop-blur-xl border p-4 text-left space-y-3 transition-all duration-300"
+      class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[384px] rounded-xl shadow-2xl backdrop-blur-xl border p-4 text-left space-y-3 transition-all duration-300"
       :class="[
         hasReds ? 'bg-red-950/90 border-red-500/50' : 'bg-gray-900/95 border-gray-700',
         Z_INDEX.MODAL
@@ -297,16 +303,20 @@ watch(() => props.isOpen, (open) => {
             </div>
           </div>
           <!-- Toggle-only features -->
-          <div class="feature-item flex flex-col items-center gap-1 self-center">
+          <div
+            v-for="t in TOGGLES"
+            :key="t.type"
+            class="feature-item flex flex-col items-center gap-1 self-center"
+          >
             <button
-              @click.stop="emit('toggle', 'crystalCreaturePresent')"
+              @click.stop="emit('toggle', t.type)"
               class="zone-button w-8 h-8 flex items-center justify-center rounded p-0.5"
-              :class="[hasReds ? 'zone-button-reds' : '', features?.crystalCreaturePresent ? 'ring-1 ring-white bg-gray-500' : 'opacity-60']"
-              title="Crystal Creature"
+              :class="[hasReds ? 'zone-button-reds' : '', features?.[t.type] ? 'ring-1 ring-white bg-gray-500' : 'opacity-60']"
+              :title="t.title"
             >
-              <img src="/images/crystal.png" alt="Crystal Creature" class="w-full h-full object-cover" />
+              <img :src="t.icon" :alt="t.title" class="w-full h-full object-cover" />
             </button>
-            <span class="col-label my-0.5" style="font-size: 8px">Crystal Creature</span>
+            <span class="col-label my-0.5" style="font-size: 8px">{{ t.title }}</span>
           </div>
         </div>
       </div>
@@ -353,8 +363,11 @@ watch(() => props.isOpen, (open) => {
   appearance: none;
 }
 
+/* Four per row at the modal's width, so the seven features stay two rows deep.
+   The modal is centred on the node inside the zoomed canvas and cannot scroll,
+   so a third row would fall below the viewport at normal zoom levels. */
 .feature-item {
-  width: 83px;
+  width: 80px;
 }
 
 .section-label {

@@ -782,6 +782,13 @@ const activeCrystals = computed(() => {
     .sort((a, b) => a.zoneName.localeCompare(b.zoneName));
 });
 
+const activeBrecilienPortals = computed(() => {
+  return flowNodes.value
+    .filter(node => node.data.features?.brecilienPortalPresent)
+    .map(node => ({ zoneId: node.id, zoneName: node.data.zoneName }))
+    .sort((a, b) => a.zoneName.localeCompare(b.zoneName));
+});
+
 const activeDungeons = computed(() => {
   const dungeons: { zoneId: string; zoneName: string; type: 'static' | 'group'; count?: number }[] = [];
   flowNodes.value.forEach(node => {
@@ -836,7 +843,6 @@ const activeResources = computed(() => {
   result.wood.sort((a, b) => a.zoneName.localeCompare(b.zoneName));
   return result;
 });
-
 
 function goToNode(nodeId: string) {
   const node = flowNodes.value.find(n => n.id === nodeId) as any;
@@ -1589,6 +1595,7 @@ defineExpose({ flowNodes, onNodeDragStop, showToast, handleConnect, showConfirma
       <TopRightToolbar
         :cores="activeCores"
         :crystals="activeCrystals"
+        :brecilien-portals="activeBrecilienPortals"
         :dungeons="activeDungeons"
         :chests="activeChests"
         @select="goToNode"
@@ -1611,6 +1618,7 @@ defineExpose({ flowNodes, onNodeDragStop, showToast, handleConnect, showConfirma
       :active-resources="activeResources"
       :active-cores="activeCores"
       :active-crystals="activeCrystals"
+      :active-brecilien-portals="activeBrecilienPortals"
       :active-dungeons="activeDungeons"
       :active-chests="activeChests"
       @close="showMobileSummary = false"
