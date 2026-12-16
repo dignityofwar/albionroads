@@ -30,7 +30,7 @@ DATABASE_URL=postgres://user:pw@localhost:5432/albionroads_test pnpm --filter se
 - **It wipes the database** (drops and recreates `public`) and refuses to run unless the database name contains `test`. Point it at a throwaway database, never the dev one.
 - Config: `web/server/vitest.integration.config.ts`; files are `integration/**/*.int.test.ts`; helpers in `integration/helpers.ts` (`openRoomSocket`, `waitFor`).
 - Covers: every migration applies to an empty database and re-running is a no-op; create room → auth → report connection → read back; and `rotate_zone` creating the first `room_node_memory` row, the 2026-08-06 deadlock (it times out if that insert goes through the pool inside the transaction).
-- CI runs it as the *Integration tests (PostgreSQL)* job in `test.yml`, against a `postgres:16-alpine` service container.
+- CI runs it as the *Integration tests (PostgreSQL)* job in `test.yml`, against a `postgres:16-alpine` service container, pulled through `mirror.gcr.io` (Google's Docker Hub cache) so Docker Hub's anonymous rate limit cannot fail the job.
 - Keep it small: add a test here only for behaviour that depends on the real database. Everything else belongs in the fast mocked suite.
 
 ## client (`web/client/test/`)
