@@ -14,7 +14,7 @@
   "automergeStrategy": "squash",
   "packageRules": [
     {
-      "description": "Patch and minor updates merge themselves. The Unit tests & build check is required on main, so nothing lands without the suite passing. Majors are left alone deliberately.",
+      "description": "Patch and minor updates merge themselves. The Unit tests & build, Integration tests (PostgreSQL) and Browser smoke test checks are required on main, so nothing lands without the unit suites, the integration suite and the smoke test passing. Majors are left alone deliberately.",
       "matchUpdateTypes": [
         "patch",
         "minor"
